@@ -5,15 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - CourierSync Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-slate-100 min-h-screen font-sans pb-10">
 
-    <nav class="bg-slate-900 p-4 text-white flex justify-between items-center shadow-lg">
-        <h1 class="text-xl font-black tracking-wider text-amber-400">ADMINISTRATOR <span class="text-slate-400 font-normal text-sm">| WMS</span></h1>
-        <div><a href="index.html" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm font-bold transition">← Exit to Portal</a></div>
+    <nav class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-5 text-white flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between shadow-2xl">
+        <div class="space-y-2">
+            <div class="inline-flex items-center gap-3 rounded-full bg-white/10 px-4 py-2 text-sm text-slate-200 shadow-sm">
+                <svg class="h-5 w-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"></path></svg>
+                <span>Admin Control Center</span>
+            </div>
+            <h1 class="text-2xl font-black tracking-wide text-white">CourierSync Pro</h1>
+            <p class="text-sm text-slate-300">Full operational visibility for logistics leaders and dispatch administrators.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="index.html" class="rounded-full border border-white/10 bg-white/10 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/15">← Exit to Portal</a>
+            <span class="rounded-full bg-amber-500 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-950">Admin Only</span>
+        </div>
     </nav>
 
     <div class="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
@@ -73,79 +82,315 @@
         </div>
 
         <!-- Basic Data Registrations (Collapsible for cleaner UI) -->
-        <details class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 cursor-pointer">
-            <summary class="font-black text-slate-800 uppercase outline-none">⚙️ Open System Configuration (Add Vehicles/Drivers/Users)</summary>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 cursor-default">
-                <!-- Condensed config forms for admin -->
-                <div class="p-4 border rounded-xl bg-slate-50">
-                    <h2 class="font-bold text-sm mb-2">Vehicles</h2>
-                    <input type="text" id="regNo" placeholder="No (WP-CAA-1234)" class="w-full px-2 py-1 border rounded mb-1 text-sm"><input type="text" id="vType" placeholder="Type" class="w-full px-2 py-1 border rounded mb-2 text-sm"><button onclick="addVehicle()" class="w-full bg-slate-800 text-white rounded text-sm py-1 font-bold">Add</button>
-                    <ul id="vehicleList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
+        <details class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 hover:border-indigo-300 transition-all duration-300">
+            <summary class="font-black text-slate-900 uppercase outline-none text-sm tracking-[0.24em] cursor-pointer">⚙️ Open System Configuration</summary>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                <div class="space-y-6">
+                    <div class="bg-slate-950 text-slate-50 rounded-3xl p-5 shadow-lg border border-slate-800">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base font-black">Vehicle Management</h2>
+                                <p class="text-xs text-slate-400">Register vehicles and manage availability status.</p>
+                            </div>
+                            <span class="text-emerald-300 font-black bg-emerald-900/20 px-3 py-1 rounded-full text-[11px] uppercase">Core</span>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <input type="text" id="regNo" placeholder="Vehicle No" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                            <input type="text" id="vType" placeholder="Type (Van/Bike)" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                            <input type="text" id="brand" placeholder="Brand" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                            <input type="text" id="model" placeholder="Model" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                            <input type="text" id="fuelType" placeholder="Fuel Type" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                            <input type="number" id="currentMeter" placeholder="Current Meter" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                            <select id="vehicleStatus" class="w-full px-3 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 text-sm outline-none">
+                                <option value="Available">Available</option>
+                                <option value="On Trip">On Trip</option>
+                                <option value="Maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <button onclick="addVehicle()" class="mt-4 w-full bg-amber-400 text-slate-950 rounded-2xl py-3 font-bold uppercase tracking-[0.14em] hover:bg-amber-300 transition">Add Vehicle</button>
+                        <div class="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-3 h-48 overflow-y-auto text-xs text-slate-300">
+                            <div class="font-black text-slate-100 mb-2">Vehicles</div>
+                            <ul id="vehicleList" class="space-y-2"></ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow-lg border border-slate-200">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base font-black text-slate-900">Search & Filter</h2>
+                                <p class="text-xs text-slate-500">Quickly find trips, vehicles, or users.</p>
+                            </div>
+                            <span class="text-slate-700 bg-slate-100 px-3 py-1 rounded-full text-[11px] uppercase">Utility</span>
+                        </div>
+                        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search vehicle, driver, waybill..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-slate-900 outline-none focus:border-indigo-500">
+                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="exportToCSV()" class="w-full bg-emerald-600 text-white rounded-2xl py-3 font-bold hover:bg-emerald-700 transition">Export CSV</button>
+                            <button onclick="exportToJSON()" class="w-full bg-slate-900 text-white rounded-2xl py-3 font-bold hover:bg-slate-800 transition">Export JSON</button>
+                        </div>
+                        <label class="mt-4 block text-xs font-semibold text-slate-600">JSON Import</label>
+                        <input type="file" id="jsonFileInput" accept="application/json" class="w-full text-sm text-slate-700 rounded-2xl border border-slate-200 p-3">
+                        <button onclick="importJSON()" class="mt-3 w-full bg-amber-500 text-slate-950 rounded-2xl py-3 font-bold hover:bg-amber-400 transition">Import JSON</button>
+                    </div>
                 </div>
-                <div class="p-4 border rounded-xl bg-slate-50">
-                    <h2 class="font-bold text-sm mb-2">Drivers</h2>
-                    <input type="text" id="driverName" placeholder="Name" class="w-full px-2 py-1 border rounded mb-1 text-sm"><input type="text" id="driverPhone" placeholder="Phone" class="w-full px-2 py-1 border rounded mb-2 text-sm"><button onclick="addDriver()" class="w-full bg-slate-800 text-white rounded text-sm py-1 font-bold">Add</button>
-                    <ul id="driverList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
-                </div>
-                <div class="p-4 border rounded-xl bg-slate-50">
-                    <h2 class="font-bold text-sm mb-2">Locations</h2>
-                    <input type="text" id="locName" placeholder="Location" class="w-full px-2 py-1 border rounded mb-2 text-sm"><button onclick="addLocation()" class="w-full bg-slate-800 text-white rounded text-sm py-1 font-bold">Add</button>
-                    <ul id="locationList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
-                </div>
-                <div class="p-4 border rounded-xl bg-slate-50">
-                    <h2 class="font-bold text-sm mb-2">Users</h2>
-                    <input type="text" id="newUsername" placeholder="User" class="w-full px-2 py-1 border rounded mb-1 text-sm"><input type="password" id="newPassword" placeholder="Pass" class="w-full px-2 py-1 border rounded mb-1 text-sm"><select id="userRole" class="w-full px-2 py-1 border rounded mb-2 text-sm"><option value="user">User</option><option value="admin">Admin</option></select><button onclick="addUser()" class="w-full bg-amber-500 text-slate-900 rounded text-sm py-1 font-bold">Add</button>
-                    <ul id="userList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-indigo-800 via-slate-900 to-slate-950 text-slate-50 rounded-3xl p-6 shadow-2xl border border-indigo-700">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base font-black">Driver / User Management</h2>
+                                <p class="text-xs text-slate-300">Create new users and assign roles.</p>
+                            </div>
+                            <span class="bg-amber-300 text-slate-950 rounded-full px-3 py-1 text-[11px] uppercase">Role</span>
+                        </div>
+                        <div class="grid gap-3">
+                            <input type="text" id="newUsername" placeholder="Username" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
+                            <input type="password" id="newPassword" placeholder="Password" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
+                            <select id="userRole" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button onclick="addUser()" class="mt-4 w-full bg-amber-400 text-slate-950 rounded-2xl py-3 font-bold uppercase tracking-[0.14em] hover:bg-amber-300 transition">Add User</button>
+                        <div class="mt-4 rounded-3xl border border-slate-700 bg-slate-900 p-4 h-72 overflow-y-auto text-xs text-slate-300">
+                            <div class="font-black text-slate-100 mb-2">Users</div>
+                            <ul id="userList" class="space-y-2"></ul>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4">
+                        <div class="bg-slate-50 rounded-3xl p-5 shadow-lg border border-slate-200">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <h3 class="text-sm font-black text-slate-900">Maintenance Alerts</h3>
+                                <span class="text-emerald-700 bg-emerald-100 px-2 py-1 rounded-full text-[11px] uppercase">Schedule</span>
+                            </div>
+                            <ul id="maintenanceList" class="space-y-3 text-xs text-slate-600 h-48 overflow-y-auto"></ul>
+                        </div>
+                        <div class="bg-slate-50 rounded-3xl p-5 shadow-lg border border-slate-200">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <h3 class="text-sm font-black text-slate-900">Incidents</h3>
+                                <span class="text-red-700 bg-red-100 px-2 py-1 rounded-full text-[11px] uppercase">Log</span>
+                            </div>
+                            <ul id="incidentList" class="space-y-3 text-xs text-slate-600 h-48 overflow-y-auto"></ul>
+                        </div>
+                        <div class="bg-slate-50 rounded-3xl p-5 shadow-lg border border-slate-200">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <h3 class="text-sm font-black text-slate-900">Admin Audit Log</h3>
+                                <span class="text-slate-700 bg-slate-100 px-2 py-1 rounded-full text-[11px] uppercase">History</span>
+                            </div>
+                            <ul id="auditList" class="space-y-3 text-xs text-slate-600 h-48 overflow-y-auto"></ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </details>
     </div>
 
     <!-- Admin Override Delete Logic remains same as standard deletion -->
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            setDoc,
+            getDoc,
+            getDocs,
+            query,
+            where,
+            orderBy,
+            limit,
+            updateDoc,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAOg5tSJhSUo7KOdMsj0nhdt7gYyBoCIOs",
+            authDomain: "crcr-357c4.firebaseapp.com",
+            projectId: "crcr-357c4",
+            storageBucket: "crcr-357c4.firebasestorage.app",
+            messagingSenderId: "526441134661",
+            appId: "1:526441134661:web:27ffb5bb7efac77d8a812c",
+            measurementId: "G-M3VP13R70G"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+
         const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
         if (!currentUser || currentUser.role !== 'admin') window.location.href = 'index.html';
 
-        const db = new Dexie("CourierDB");
-        db.version(4).stores({
-            users: "++id, username, password, role", vehicles: "++id, regNo, type", drivers: "++id, name, phone", locations: "++id, name",
-            trips: "++id, date, vehicleReg, driverName, locations, waybills, startMeter, endMeter, distance, expenses, status, remarks, username, isLocked"
-        });
-        db.open();
-
-        let driverChartInstance = null; // Store chart instance
+        let driverChartInstance = null;
 
         window.onload = () => { loadConfig(); loadAllTrips(); };
 
-        // Configuration basic loads
         async function loadConfig() {
-            let v = await db.vehicles.toArray(), d = await db.drivers.toArray(), l = await db.locations.toArray(), u = await db.users.toArray();
-            document.getElementById('vehicleList').innerHTML = v.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.regNo}</span><button onclick="del('vehicles',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
-            document.getElementById('driverList').innerHTML = d.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('drivers',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
-            document.getElementById('locationList').innerHTML = l.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('locations',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
-            document.getElementById('userList').innerHTML = u.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.username}</span><button onclick="del('users',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
+            const vehiclesSnapshot = await getDocs(collection(db, 'vehicles'));
+            const driversSnapshot = await getDocs(collection(db, 'drivers'));
+            const locationsSnapshot = await getDocs(collection(db, 'locations'));
+            const usersSnapshot = await getDocs(collection(db, 'users'));
+            const maintenanceSnapshot = await getDocs(collection(db, 'maintenance'));
+            const incidentsSnapshot = await getDocs(collection(db, 'incidents'));
+            const auditSnapshot = await getDocs(query(collection(db, 'auditLogs'), orderBy('timestamp', 'desc'), limit(20)));
+
+            const v = vehiclesSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+            const d = driversSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+            const l = locationsSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+            const u = usersSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+            const m = maintenanceSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+            const i = incidentsSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+            const a = auditSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
+
+            document.getElementById('vehicleList').innerHTML = v.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.regNo}</span><button onclick="del('vehicles','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('');
+            document.getElementById('driverList').innerHTML = d.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('drivers','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('');
+            document.getElementById('locationList').innerHTML = l.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('locations','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('');
+            document.getElementById('userList').innerHTML = u.length
+                ? u.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span><strong>${i.displayName || i.username}</strong> <span class="text-slate-500 text-[11px]">[${i.role || 'user'}]</span></span><button onclick="del('users','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('')
+                : '<li class="text-slate-400 text-xs">No user accounts yet.</li>';
+            document.getElementById('maintenanceList').innerHTML = m.map(r => `<li class="border-b border-slate-200 py-1 text-xs"><span class="font-bold">${r.vehicle}</span> • ${r.nextKm ? `Next KM: ${r.nextKm}` : ''} ${r.nextDate ? `• ${r.nextDate}` : ''}</li>`).join('');
+            document.getElementById('incidentList').innerHTML = i.map(r => `<li class="border-b border-slate-200 py-1 text-xs"><span class="font-bold">${r.vehicle}</span> • ${r.date} • Rs.${r.cost}<div class="text-slate-500">${r.description}</div></li>`).join('');
+            document.getElementById('auditList').innerHTML = a.map(r => `<li class="border-b border-slate-200 py-2"><div class="text-[11px] font-bold text-slate-700">${r.action}</div><div class="text-[10px] text-slate-500">${new Date(r.timestamp).toLocaleString()} by ${r.user}</div><div class="text-[11px] text-slate-600">${r.details}</div></li>`).join('');
         }
-        async function del(store, id) { if(confirm("Delete?")) { await db[store].delete(id); loadConfig(); } }
-        async function addVehicle() { await db.vehicles.add({regNo:document.getElementById('regNo').value.toUpperCase(), type:document.getElementById('vType').value}); loadConfig(); }
-        async function addDriver() { await db.drivers.add({name:document.getElementById('driverName').value, phone:document.getElementById('driverPhone').value}); loadConfig(); }
-        async function addLocation() { await db.locations.add({name:document.getElementById('locName').value}); loadConfig(); }
-        async function addUser() { await db.users.add({username:document.getElementById('newUsername').value, password:document.getElementById('newPassword').value, role:document.getElementById('userRole').value}); loadConfig(); }
 
-        // --- Core Admin Dashboard Data ---
+        async function del(collectionName, id) {
+            if (!confirm('Delete?')) return;
+            await deleteDoc(doc(db, collectionName, id));
+            await loadConfig();
+            await loadAllTrips();
+        }
+
+        async function addVehicle() {
+            const regNo = document.getElementById('regNo').value.trim().toUpperCase();
+            const type = document.getElementById('vType').value.trim();
+            const brand = document.getElementById('brand').value.trim();
+            const model = document.getElementById('model').value.trim();
+            const fuelType = document.getElementById('fuelType').value.trim();
+            const currentMeter = parseFloat(document.getElementById('currentMeter').value) || 0;
+            const status = document.getElementById('vehicleStatus').value;
+            if (!regNo || !type || !brand || !model || !fuelType) return;
+            await addDoc(collection(db, 'vehicles'), { regNo, type, brand, model, fuelType, currentMeter, status });
+            document.getElementById('regNo').value = '';
+            document.getElementById('vType').value = '';
+            document.getElementById('brand').value = '';
+            document.getElementById('model').value = '';
+            document.getElementById('fuelType').value = '';
+            document.getElementById('currentMeter').value = '';
+            document.getElementById('vehicleStatus').value = 'Available';
+            await loadConfig();
+        }
+
+        async function addDriver() {
+            const name = document.getElementById('driverName').value.trim();
+            const phone = document.getElementById('driverPhone').value.trim();
+            const license = document.getElementById('driverLicense').value.trim();
+            if (!name || !phone || !license) return;
+            await addDoc(collection(db, 'drivers'), { name, phone, license });
+            document.getElementById('driverName').value = '';
+            document.getElementById('driverPhone').value = '';
+            document.getElementById('driverLicense').value = '';
+            await loadConfig();
+        }
+
+        async function addLocation() {
+            const name = document.getElementById('locName').value.trim();
+            if (!name) return;
+            await addDoc(collection(db, 'locations'), { name });
+            document.getElementById('locName').value = '';
+            await loadConfig();
+        }
+
+        async function addUser() {
+            const usernameRaw = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+            const role = document.getElementById('userRole').value;
+            if (!usernameRaw || !password || !role) return;
+            const username = usernameRaw.toLowerCase();
+            await addDoc(collection(db, 'users'), { username, displayName: usernameRaw, password, role, createdAt: new Date().toISOString() });
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            await loadConfig();
+        }
+
+        async function addMaintenance() {
+            const vehicle = document.getElementById('serviceRegNo').value.trim().toUpperCase();
+            const nextKm = parseFloat(document.getElementById('serviceKm').value) || 0;
+            const nextDate = document.getElementById('serviceDate').value;
+            const notes = document.getElementById('serviceNotes').value.trim();
+            if (!vehicle || (!nextKm && !nextDate)) return;
+            await addDoc(collection(db, 'maintenance'), { vehicle, nextKm, nextDate, notes, createdAt: new Date().toISOString() });
+            document.getElementById('serviceRegNo').value = '';
+            document.getElementById('serviceKm').value = '';
+            document.getElementById('serviceDate').value = '';
+            document.getElementById('serviceNotes').value = '';
+            await loadConfig();
+        }
+
+        async function addIncident() {
+            const vehicle = document.getElementById('incidentVehicle').value.trim().toUpperCase();
+            const date = document.getElementById('incidentDate').value;
+            const description = document.getElementById('incidentDesc').value.trim();
+            const cost = parseFloat(document.getElementById('incidentCost').value) || 0;
+            if (!vehicle || !date || !description) return;
+            await addDoc(collection(db, 'incidents'), { vehicle, date, description, cost, createdAt: new Date().toISOString() });
+            document.getElementById('incidentVehicle').value = '';
+            document.getElementById('incidentDate').value = '';
+            document.getElementById('incidentDesc').value = '';
+            document.getElementById('incidentCost').value = '';
+            await loadConfig();
+        }
+
+        async function exportToJSON() {
+            const collections = ['vehicles','drivers','locations','users','trips','maintenance','incidents','auditLogs'];
+            const exportData = {};
+            for (const name of collections) {
+                const snapshot = await getDocs(collection(db, name));
+                exportData[name] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            }
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `couriersync_backup_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        async function importJSON() {
+            const fileInput = document.getElementById('jsonFileInput');
+            if (!fileInput.files.length) return;
+            const file = fileInput.files[0];
+            const text = await file.text();
+            const data = JSON.parse(text);
+            for (const [collectionName, items] of Object.entries(data)) {
+                for (const item of items) {
+                    const itemCopy = { ...item };
+                    delete itemCopy.id;
+                    await addDoc(collection(db, collectionName), itemCopy);
+                }
+            }
+            fileInput.value = '';
+            await loadConfig();
+            await loadAllTrips();
+            alert('Import complete.');
+        }
+
         async function loadAllTrips() {
-            const trips = await db.trips.reverse().toArray();
-            
-            // Calculate KPIs
-            let totDist = 0, totExp = 0;
-            let driverCountMap = {}; // For Chart
+            const tripsSnapshot = await getDocs(query(collection(db, 'trips'), orderBy('createdAt', 'desc')));
+            const trips = tripsSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-            let html = trips.map(t => {
-                totDist += (t.distance || 0); totExp += (t.expenses || 0);
-                
-                // For Chart Data
+            let totDist = 0, totExp = 0;
+            let driverCountMap = {};
+
+            const html = trips.map(t => {
+                totDist += (t.distance || 0);
+                totExp += (t.expenses || 0);
                 driverCountMap[t.driverName] = (driverCountMap[t.driverName] || 0) + 1;
 
-                let lockBadge = t.isLocked ? '<span class="bg-slate-200 text-slate-800 px-1 rounded text-[10px] ml-1">LOCKED</span>' : '<span class="bg-amber-200 text-amber-800 px-1 rounded text-[10px] ml-1">ONGOING</span>';
+                const lockBadge = t.isLocked ? '<span class="bg-slate-200 text-slate-800 px-1 rounded text-[10px] ml-1">LOCKED</span>' : '<span class="bg-amber-200 text-amber-800 px-1 rounded text-[10px] ml-1">ONGOING</span>';
                 return `
                 <tr class="hover:bg-indigo-50 border-b border-slate-100 data-row">
                     <td class="px-4 py-3 text-sm">
@@ -155,100 +400,117 @@
                         <div class="font-black">${t.driverName}</div><div class="text-xs font-bold text-indigo-600">${t.vehicleReg}</div>
                     </td>
                     <td class="px-4 py-3 text-sm">
-                        <div class="text-xs font-bold text-slate-700">${t.locations ? t.locations.join('➔') : ''}</div>
+                        <div class="text-xs font-bold text-slate-700">${(t.locations || []).join('➔')}</div>
                         <div class="text-[10px] bg-slate-100 px-1 inline-block border rounded mt-1">Docs: ${t.waybills || '-'}</div>
                     </td>
                     <td class="px-4 py-3 text-sm">
-                        <div class="text-xs font-bold text-slate-800">Dist: ${t.distance||0}Km</div><div class="text-xs font-bold text-red-600">Rs.${t.expenses||0}</div>
+                        <div class="text-xs font-bold text-slate-800">Dist: ${t.distance || 0}Km</div><div class="text-xs font-bold text-red-600">Rs.${t.expenses || 0}</div>
                     </td>
                     <td class="px-4 py-3 text-sm font-black">${t.status} ${lockBadge}</td>
                     <td class="px-4 py-3 text-right">
-                        <button onclick="deleteTrip(${t.id})" class="text-red-500 font-bold text-xs hover:underline">Force Delete</button>
+                        <button onclick="deleteTrip('${t.id}')" class="text-red-500 font-bold text-xs hover:underline">Force Delete</button>
                     </td>
                 </tr>
-            `}).join('');
+            `;
+            }).join('');
 
             document.getElementById('allTripsList').innerHTML = html;
-            
-            // Update KPIs
             document.getElementById('kpiTrips').innerText = trips.length;
             document.getElementById('kpiDist').innerHTML = `${totDist} <span class="text-lg text-slate-400">Km</span>`;
             document.getElementById('kpiExp').innerHTML = `<span class="text-lg text-slate-400">Rs.</span> ${totExp}`;
-
-            // Draw Chart
             renderChart(driverCountMap);
         }
 
         async function deleteTrip(id) {
-            if(confirm("DANGER: Force deleting this record permanently. Proceed?")) {
-                await db.trips.delete(id); loadAllTrips();
-            }
+            if (!confirm("DANGER: Force deleting this record permanently. Proceed?")) return;
+            await deleteDoc(doc(db, 'trips', id));
+            await loadAllTrips();
         }
 
-        // --- Feature: Live Search Filter ---
         function filterTable() {
-            let input = document.getElementById("searchInput").value.toUpperCase();
-            let rows = document.querySelectorAll("#allTripsList .data-row");
+            const input = document.getElementById('searchInput').value.toUpperCase();
+            const rows = document.querySelectorAll('#allTripsList .data-row');
             rows.forEach(row => {
-                let text = row.innerText.toUpperCase();
-                row.style.display = text.includes(input) ? "" : "none";
+                const text = row.innerText.toUpperCase();
+                row.style.display = text.includes(input) ? '' : 'none';
             });
         }
 
-        // --- Feature: Chart.js Rendering ---
         function renderChart(dataMap) {
             const ctx = document.getElementById('driverChart').getContext('2d');
             const labels = Object.keys(dataMap);
             const data = Object.values(dataMap);
 
-            if(driverChartInstance) driverChartInstance.destroy(); // Destroy old chart before re-drawing
-
+            if (driverChartInstance) driverChartInstance.destroy();
             driverChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: labels,
+                    labels,
                     datasets: [{
                         label: 'Total Trips Completed',
-                        data: data,
-                        backgroundColor: 'rgba(79, 70, 229, 0.7)', // Indigo 600
+                        data,
+                        backgroundColor: 'rgba(79, 70, 229, 0.7)',
                         borderColor: 'rgba(79, 70, 229, 1)',
                         borderWidth: 1,
                         borderRadius: 4
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
             });
         }
 
-        // --- Feature: Export to CSV (Excel) ---
         async function exportToCSV() {
-            const trips = await db.trips.toArray();
-            if(trips.length === 0) { alert("No data to export!"); return; }
+            const tripsSnapshot = await getDocs(collection(db, 'trips'));
+            const trips = tripsSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (trips.length === 0) { alert('No data to export!'); return; }
 
-            // Create CSV Headers
-            let csvContent = "data:text/csv;charset=utf-8,";
-            csvContent += "TripID,Date,Vehicle,Driver,Waybills,Locations,StartMeter,EndMeter,Distance(Km),Expenses(Rs),Status,LockedBy\n";
+            let csvContent = 'data:text/csv;charset=utf-8,';
+            csvContent += 'TripID,Date,Vehicle,Driver,Waybills,Locations,StartMeter,EndMeter,Distance(Km),Expenses(Rs),Status,LockedBy\n';
 
-            // Append Data
             trips.forEach(t => {
-                let locs = t.locations ? t.locations.join(' -> ') : '';
-                // Escape quotes and commas for CSV format
-                let row = [
-                    t.id, `"${t.date}"`, `"${t.vehicleReg}"`, `"${t.driverName}"`, `"${t.waybills||''}"`, `"${locs}"`, 
-                    t.startMeter, (t.endMeter||0), (t.distance||0), (t.expenses||0), `"${t.status}"`, `"${t.username}"`
-                ].join(",");
-                csvContent += row + "\n";
+                const locs = (t.locations || []).join(' -> ');
+                const row = [
+                    t.id,
+                    `"${t.date}"`,
+                    `"${t.vehicleReg || ''}"`,
+                    `"${t.driverName || ''}"`,
+                    `"${t.waybills || ''}"`,
+                    `"${locs}"`,
+                    t.startMeter || 0,
+                    t.endMeter || 0,
+                    t.distance || 0,
+                    t.expenses || 0,
+                    `"${t.status || ''}"`,
+                    `"${t.username || ''}"`
+                ].join(',');
+                csvContent += row + '\n';
             });
 
-            // Trigger Download
             const encodedUri = encodeURI(csvContent);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `CourierSync_Report_${new Date().toISOString().split('T')[0]}.csv`);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `CourierSync_Report_${new Date().toISOString().split('T')[0]}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
         }
+
+        window.addVehicle = addVehicle;
+        window.addDriver = addDriver;
+        window.addLocation = addLocation;
+        window.addUser = addUser;
+        window.addMaintenance = addMaintenance;
+        window.addIncident = addIncident;
+        window.exportToCSV = exportToCSV;
+        window.exportToJSON = exportToJSON;
+        window.importJSON = importJSON;
+        window.del = del;
+        window.deleteTrip = deleteTrip;
+        window.filterTable = filterTable;
     </script>
 </body>
 </html>

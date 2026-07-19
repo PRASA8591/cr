@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CourierSync Pro - Advanced</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
 </head>
 <body class="bg-slate-100 min-h-screen font-sans text-slate-800 pb-10">
 
@@ -27,50 +26,136 @@
     </nav>
 
     <!-- Login -->
-    <div id="loginSection" class="flex items-center justify-center min-h-screen bg-slate-200">
-        <div class="bg-white p-10 rounded-2xl shadow-2xl w-full max-w-sm border-t-8 border-indigo-700">
-            <h2 class="text-3xl font-black text-indigo-800 text-center mb-1">LOGIN</h2>
-            <p class="text-center text-sm text-slate-500 mb-6 font-medium">Advanced WMS Courier Portal</p>
-            <div id="loginError" class="bg-red-100 text-red-600 p-3 rounded-lg mb-4 text-sm font-bold hidden text-center border border-red-200">Invalid Credentials!</div>
-            <div class="space-y-4">
-                <input type="text" id="username" placeholder="Username" class="w-full px-4 py-3 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
-                <input type="password" id="password" placeholder="Password" class="w-full px-4 py-3 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
-                <button onclick="login()" class="w-full bg-indigo-700 text-white font-bold py-3 rounded-lg hover:bg-indigo-800 shadow-xl mt-2 transition transform hover:-translate-y-0.5">Secure Sign In</button>
+    <div id="loginSection" class="relative min-h-screen overflow-hidden bg-slate-950">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(67,56,202,0.28),_transparent_30%),radial-gradient(circle_at_bottom_right,_rgba(34,197,94,0.22),_transparent_25%)]"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(180deg,_rgba(15,23,42,0.84),_rgba(15,23,42,0.84))]"></div>
+        <div class="relative flex min-h-screen items-center justify-center px-6 py-12">
+            <div class="grid w-full max-w-6xl gap-10 lg:grid-cols-[420px_1fr]">
+                <section class="hidden rounded-[2rem] border border-white/10 bg-white/5 p-10 shadow-2xl backdrop-blur-xl text-slate-100 lg:flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-3 rounded-full bg-indigo-500/15 px-4 py-2 text-sm font-semibold text-indigo-100">
+                            <span class="h-2.5 w-2.5 rounded-full bg-emerald-300"></span>
+                            Enterprise Dispatch Platform
+                        </div>
+                        <h1 class="mt-8 text-4xl font-extrabold tracking-tight">CourierSync Pro</h1>
+                        <p class="mt-4 text-slate-300 leading-relaxed text-sm sm:text-base">High-performance route management and dispatcher control for logistics teams. Secure, scalable, and built for enterprise workflow.</p>
+                    </div>
+                    <div class="space-y-5 text-sm text-slate-300">
+                        <div class="rounded-3xl border border-white/10 bg-slate-900/60 p-5">
+                            <h2 class="font-semibold text-white">Modern dispatch flows</h2>
+                            <p class="mt-2 text-slate-400">Quick route creation, driver assignments, and real-time trip status with a clean control panel.</p>
+                        </div>
+                        <div class="rounded-3xl border border-white/10 bg-slate-900/60 p-5">
+                            <h2 class="font-semibold text-white">Secure role-based access</h2>
+                            <p class="mt-2 text-slate-400">Admin users get an exclusive dashboard button and privileged controls after login.</p>
+                        </div>
+                        <div class="rounded-3xl border border-white/10 bg-slate-900/60 p-5">
+                            <h2 class="font-semibold text-white">Enterprise-ready UX</h2>
+                            <p class="mt-2 text-slate-400">Branded form layout, polished visuals, and elevated onboarding for logistics operations.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-[2rem] bg-white p-10 shadow-2xl ring-1 ring-white/10">
+                    <div class="mb-8">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.32em] text-indigo-700">Secure login</span>
+                        <h2 class="mt-6 text-4xl font-black tracking-tight text-slate-900">Welcome Back</h2>
+                        <p class="mt-3 text-slate-500">Sign in to manage trips, vehicles, drivers, and operational workflows.</p>
+                    </div>
+                    <div id="loginError" class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl mb-6 text-sm font-semibold hidden">Invalid credentials — please try again.</div>
+                    <div class="space-y-5">
+                        <label class="block text-sm font-semibold text-slate-700">Username</label>
+                        <input type="text" id="username" placeholder="Enter your username" class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 text-slate-900 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        <label class="block text-sm font-semibold text-slate-700">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-5 py-4 text-slate-900 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        <button onclick="login()" class="w-full rounded-3xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-4 text-base font-semibold text-white shadow-xl shadow-indigo-500/20 transition duration-300 hover:scale-[1.01] hover:shadow-indigo-500/30">Secure Sign In</button>
+                    </div>
+                    <div class="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
+                        <p class="font-semibold text-slate-900">Enterprise access details</p>
+                        <p class="mt-2">Admins can access the admin panel button after signing in. Manage users, vehicles, and trips from a single platform.</p>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
 
     <!-- Dashboard -->
     <div id="dashboardSection" class="p-4 md:p-8 hidden max-w-6xl mx-auto space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-indigo-700 text-white rounded-3xl p-6 shadow-lg border border-indigo-800">
+                <p class="text-xs uppercase tracking-[0.3em] font-black text-indigo-200">Open Trips</p>
+                <p id="overviewOpenTrips" class="mt-4 text-4xl font-black">0</p>
+            </div>
+            <div class="bg-emerald-700 text-white rounded-3xl p-6 shadow-lg border border-emerald-800">
+                <p class="text-xs uppercase tracking-[0.3em] font-black text-emerald-200">Active On Trip</p>
+                <p id="overviewOnTrip" class="mt-4 text-4xl font-black">0</p>
+            </div>
+            <div class="bg-slate-700 text-white rounded-3xl p-6 shadow-lg border border-slate-800">
+                <p class="text-xs uppercase tracking-[0.3em] font-black text-slate-300">Total KM Logged</p>
+                <p id="overviewTotalKm" class="mt-4 text-4xl font-black">0 Km</p>
+            </div>
+            <div class="bg-amber-600 text-slate-950 rounded-3xl p-6 shadow-lg border border-amber-700">
+                <p class="text-xs uppercase tracking-[0.3em] font-black text-slate-700">Available Vehicles</p>
+                <p id="overviewAvailableVehicles" class="mt-4 text-4xl font-black">0</p>
+            </div>
+        </div>
         
         <!-- Start Trip Form -->
         <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-slate-200 relative overflow-hidden">
             <div class="absolute top-0 right-0 bg-indigo-600 text-white px-6 py-1 rounded-bl-xl font-bold text-sm shadow-md">Dispatch Gateway</div>
             <h2 class="text-2xl font-black mb-6 text-slate-800 flex items-center gap-2">🚀 Create Dispatch</h2>
             
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Vehicle <span class="text-red-500">*</span></label>
-                    <select id="vehicleSelect" onchange="fetchLastMeter()" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700"></select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Driver <span class="text-red-500">*</span></label>
-                    <select id="driverSelect" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700"></select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Start Meter <span class="text-red-500">*</span></label>
-                    <input type="number" id="startMeter" class="w-full px-4 py-2 bg-indigo-50 border border-indigo-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 font-black text-indigo-900" placeholder="Auto-fills">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Waybills/Invoices</label>
-                    <input type="text" id="waybills" placeholder="e.g. INV-102, WB-405" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 font-medium text-slate-700 text-sm">
+            <div class="grid grid-cols-1 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Vehicle <span class="text-red-500">*</span></label>
+                        <select id="vehicleSelect" onchange="fetchLastMeter()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Driver <span class="text-red-500">*</span></label>
+                        <select id="driverSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Start Meter <span class="text-red-500">*</span></label>
+                        <input type="number" id="startMeter" class="w-full px-4 py-3 bg-indigo-50 border border-indigo-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-black text-indigo-900" placeholder="Auto-fills">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Waybills / Invoices</label>
+                        <input type="text" id="waybills" placeholder="INV-102, WB-405" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 font-medium text-slate-700 text-sm">
+                    </div>
                 </div>
 
-                <div class="md:col-span-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Start Location <span class="text-red-500">*</span></label>
+                        <input type="text" id="startLocation" placeholder="Warehouse / Hub" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium text-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Destination <span class="text-red-500">*</span></label>
+                        <input type="text" id="destination" placeholder="Customer / Branch" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium text-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Purpose <span class="text-red-500">*</span></label>
+                        <select id="tripPurpose" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700">
+                            <option value="">- Select Purpose -</option>
+                            <option value="Customer Delivery">Customer Delivery</option>
+                            <option value="Supplier Visit">Supplier Visit</option>
+                            <option value="Document Delivery">Document Delivery</option>
+                            <option value="Branch Transfer">Branch Transfer</option>
+                            <option value="Service Run">Service Run</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Start Time</label>
+                        <input type="datetime-local" id="startTime" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium text-slate-700">
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Routing (Destinations) <span class="text-red-500">*</span></label>
-                    <div class="flex gap-2 mb-3">
-                        <select id="locationSelect" class="flex-1 px-4 py-2 border rounded-lg outline-none focus:border-indigo-500 font-bold text-slate-700"></select>
-                        <button onclick="addLocation('start')" class="bg-slate-800 text-white px-6 py-2 rounded-lg font-bold hover:bg-slate-900 transition shadow-md">Add</button>
+                    <div class="flex flex-col sm:flex-row gap-3 mb-3">
+                        <select id="locationSelect" class="flex-1 px-4 py-3 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 font-bold text-slate-700"></select>
+                        <button onclick="addLocation('start')" class="w-full sm:w-auto bg-slate-800 text-white px-6 py-3 rounded-xl font-bold hover:bg-slate-900 transition shadow-md">Add</button>
                     </div>
                     <div id="startLocationsBox" class="flex flex-wrap gap-2 min-h-[35px]"></div>
                 </div>
@@ -137,18 +222,34 @@
                     <div class="text-right"><div class="text-xs text-slate-500 font-bold uppercase">Start Meter</div><div id="modalMeterInfo" class="font-black text-indigo-700 text-lg"></div></div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">End Meter (Km) <span class="text-red-500">*</span></label>
                         <input type="number" id="modalEndMeter" oninput="calcModalDist()" class="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 font-black text-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Fuel Added (L)</label>
+                        <input type="number" step="0.1" id="modalFuelLitres" class="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none font-black text-xl" placeholder="0.0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Fuel Cost (Rs)</label>
+                        <input type="number" step="0.1" id="modalFuelCost" class="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none font-black text-xl" placeholder="0.0">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Calculated Distance</label>
                         <div id="modalTotalDist" class="w-full px-4 py-3 bg-indigo-50 border border-indigo-200 rounded-lg text-indigo-800 font-black text-xl">0 Km</div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Expenses (Rs)</label>
-                        <input type="number" id="modalExpenses" class="w-full px-4 py-2 border rounded-lg outline-none font-bold">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Cost / Km</label>
+                        <div id="modalCostPerKm" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-black text-xl">0</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Fuel Consumption</label>
+                        <div id="modalFuelConsumption" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-black text-xl">0</div>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Remarks</label>
+                        <textarea id="modalRemarks" rows="3" class="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none font-medium text-slate-900" placeholder="Notes, deliveries, issues..."></textarea>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Delivery Status</label>
@@ -173,22 +274,43 @@
     <!-- Hidden Print Template -->
     <div id="printArea" class="hidden"></div>
 
-    <script>
-        // DB Version 4: Added waybills
-        const db = new Dexie("CourierDB");
-        db.version(4).stores({
-            users: "++id, username, password, role",
-            vehicles: "++id, regNo, type",
-            drivers: "++id, name, phone",
-            locations: "++id, name",
-            trips: "++id, date, vehicleReg, driverName, locations, waybills, startMeter, endMeter, distance, expenses, status, remarks, username, isLocked"
-        });
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            getDoc,
+            getDocs,
+            query,
+            where,
+            orderBy,
+            limit,
+            updateDoc,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAOg5tSJhSUo7KOdMsj0nhdt7gYyBoCIOs",
+            authDomain: "crcr-357c4.firebaseapp.com",
+            projectId: "crcr-357c4",
+            storageBucket: "crcr-357c4.firebasestorage.app",
+            messagingSenderId: "526441134661",
+            appId: "1:526441134661:web:27ffb5bb7efac77d8a812c",
+            measurementId: "G-M3VP13R70G"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
 
         const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
         let startLocations = [];
-        setInterval(() => { if(document.getElementById('liveClock')) document.getElementById('liveClock').innerText = new Date().toLocaleString(); }, 1000);
+        setInterval(() => { if (document.getElementById('liveClock')) document.getElementById('liveClock').innerText = new Date().toLocaleString(); }, 1000);
 
-        function showToast(msg, type='error') {
+        function showToast(msg, type = 'error') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             let bg = type === 'success' ? 'bg-emerald-600' : type === 'info' ? 'bg-blue-600' : 'bg-red-600';
@@ -199,44 +321,125 @@
             setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
+        async function seedAdminUser() {
+            const usersRef = collection(db, 'users');
+            const q = query(usersRef, where('username', '==', 'admin'));
+            const snapshot = await getDocs(q);
+            if (snapshot.empty) {
+                await addDoc(usersRef, { username: 'admin', displayName: 'Administrator', password: '123', role: 'admin' });
+            }
+        }
+
         async function initSystem() {
-            await db.open();
-            if (!(await db.users.where({username: 'admin'}).first())) await db.users.add({ username: 'admin', password: '123', role: 'admin' });
+            await seedAdminUser();
             if (currentUser) {
                 document.getElementById('welcomeText').innerText = `USER: ${currentUser.username.toUpperCase()}`;
                 document.getElementById('loginSection').style.display = 'none';
                 document.getElementById('dashboardSection').style.display = 'block';
                 document.getElementById('navbar').style.display = 'flex';
                 await loadSelectData();
-                loadTrips();
+                await loadOverview();
+                await loadTrips();
                 if (currentUser.role === 'admin') document.getElementById('adminBtn').classList.remove('hidden');
             }
         }
         initSystem();
 
         async function login() {
-            const u = document.getElementById('username').value.trim();
+            const rawUsername = document.getElementById('username').value.trim();
             const p = document.getElementById('password').value.trim();
-            const user = await db.users.where({ username: u, password: p }).first();
-            if (user) { sessionStorage.setItem('currentUser', JSON.stringify({ username: user.username, role: user.role })); location.reload(); }
-            else document.getElementById('loginError').classList.remove('hidden');
+            const normalizedUsername = rawUsername.toLowerCase();
+            const usersRef = collection(db, 'users');
+            let snapshot = await getDocs(query(usersRef, where('username', '==', normalizedUsername), where('password', '==', p)));
+
+            if (snapshot.empty && rawUsername !== normalizedUsername) {
+                snapshot = await getDocs(query(usersRef, where('username', '==', rawUsername), where('password', '==', p)));
+            }
+
+            if (!snapshot.empty) {
+                const user = snapshot.docs[0].data();
+                sessionStorage.setItem('currentUser', JSON.stringify({ username: user.username, role: user.role }));
+                location.reload();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
         }
-        function logout() { sessionStorage.removeItem('currentUser'); location.reload(); }
+
+        async function logout() {
+            const tripsRef = collection(db, 'trips');
+            const q = query(tripsRef, where('username', '==', currentUser.username), where('isLocked', '==', false));
+            const snapshot = await getDocs(q);
+            if (!snapshot.empty) {
+                if (!confirm(`You have ${snapshot.size} active trip(s). Logout anyway?`)) return;
+            }
+            sessionStorage.removeItem('currentUser');
+            location.reload();
+        }
 
         async function loadSelectData() {
-            const v = await db.vehicles.toArray(); document.getElementById('vehicleSelect').innerHTML = '<option value="">- Vehicle -</option>' + v.map(i => `<option value="${i.regNo}">${i.regNo}</option>`).join('');
-            const d = await db.drivers.toArray(); document.getElementById('driverSelect').innerHTML = '<option value="">- Driver -</option>' + d.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
-            const l = await db.locations.toArray(); document.getElementById('locationSelect').innerHTML = '<option value="">- Add Route -</option>' + l.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+            const availableVehiclesSnapshot = await getDocs(query(collection(db, 'vehicles'), where('status', '==', 'Available')));
+            const vehicles = availableVehiclesSnapshot.docs.map(d => d.data());
+            document.getElementById('vehicleSelect').innerHTML = vehicles.length
+                ? '<option value="">- Vehicle -</option>' + vehicles.map(i => `<option value="${i.regNo}">${i.regNo}</option>`).join('')
+                : '<option value="">No available vehicles. Add one from Admin.</option>';
+
+            const driversSnapshot = await getDocs(collection(db, 'drivers'));
+            const drivers = driversSnapshot.docs.map(d => d.data());
+            const driverSelect = document.getElementById('driverSelect');
+            if (currentUser && currentUser.role !== 'admin') {
+                driverSelect.innerHTML = `<option value="${currentUser.username}">${currentUser.username}</option>`;
+                driverSelect.disabled = true;
+                driverSelect.classList.add('bg-slate-200');
+            } else {
+                driverSelect.disabled = false;
+                driverSelect.classList.remove('bg-slate-200');
+                driverSelect.innerHTML = '<option value="">- Driver -</option>' + drivers.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+            }
+
+            const locationsSnapshot = await getDocs(collection(db, 'locations'));
+            const locations = locationsSnapshot.docs.map(d => d.data());
+            document.getElementById('locationSelect').innerHTML = '<option value="">- Add Route -</option>' + locations.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+        }
+
+        async function loadOverview() {
+            const tripsRef = collection(db, 'trips');
+            const allTripsSnapshot = await getDocs(tripsRef);
+            const allTrips = allTripsSnapshot.docs.map(d => d.data());
+            const vehiclesSnapshot = await getDocs(collection(db, 'vehicles'));
+            const vehicles = vehiclesSnapshot.docs.map(d => d.data());
+
+            const openCount = currentUser && currentUser.role !== 'admin'
+                ? allTrips.filter(t => !t.isLocked && t.username === currentUser.username).length
+                : allTrips.filter(t => !t.isLocked).length;
+
+            const totalKm = currentUser && currentUser.role !== 'admin'
+                ? allTrips.filter(t => t.username === currentUser.username).reduce((sum, t) => sum + (t.distance || 0), 0)
+                : allTrips.reduce((sum, t) => sum + (t.distance || 0), 0);
+
+            const onTripCount = vehicles.filter(v => v.status === 'On Trip').length;
+            const availableVehiclesSnapshot = await getDocs(query(collection(db, 'vehicles'), where('status', '==', 'Available')));
+
+            document.getElementById('overviewOpenTrips').innerText = openCount;
+            document.getElementById('overviewOnTrip').innerText = onTripCount;
+            document.getElementById('overviewTotalKm').innerText = `${totalKm.toFixed(0)} Km`;
+            document.getElementById('overviewAvailableVehicles').innerText = availableVehiclesSnapshot.size;
         }
 
         async function fetchLastMeter() {
             const vReg = document.getElementById('vehicleSelect').value;
-            if(!vReg) return;
-            const lastTrip = await db.trips.where('vehicleReg').equals(vReg).reverse().first();
-            if(lastTrip && lastTrip.endMeter) {
-                document.getElementById('startMeter').value = lastTrip.endMeter;
-                showToast(`Meter sync: ${lastTrip.endMeter} Km`, 'info');
-            } else document.getElementById('startMeter').value = '';
+            if (!vReg) return;
+            const tripsRef = collection(db, 'trips');
+            const q = query(tripsRef, where('vehicleReg', '==', vReg), orderBy('createdAt', 'desc'), limit(1));
+            const snapshot = await getDocs(q);
+            if (!snapshot.empty) {
+                const lastTrip = snapshot.docs[0].data();
+                if (lastTrip.endMeter) {
+                    document.getElementById('startMeter').value = lastTrip.endMeter;
+                    showToast(`Meter sync: ${lastTrip.endMeter} Km`, 'info');
+                    return;
+                }
+            }
+            document.getElementById('startMeter').value = '';
         }
 
         function addLocation() {
@@ -244,7 +447,9 @@
             if (val && !startLocations.includes(val)) { startLocations.push(val); renderLocations(); }
             document.getElementById('locationSelect').value = '';
         }
+
         function removeLocation(index) { startLocations.splice(index, 1); renderLocations(); }
+
         function renderLocations() {
             const box = document.getElementById('startLocationsBox');
             box.innerHTML = startLocations.length ? startLocations.map((loc, i) => `
@@ -254,38 +459,106 @@
             `).join('<span class="text-slate-300 font-bold mt-1">➔</span>') : '';
         }
 
+        async function getVehicleDocId(regNo) {
+            const snapshot = await getDocs(query(collection(db, 'vehicles'), where('regNo', '==', regNo), limit(1)));
+            return snapshot.empty ? null : snapshot.docs[0].id;
+        }
+
         async function startTrip() {
             const vehicleReg = document.getElementById('vehicleSelect').value;
             const driverName = document.getElementById('driverSelect').value;
             const startMeter = parseFloat(document.getElementById('startMeter').value);
-            const waybills = document.getElementById('waybills').value;
+            const startLocation = document.getElementById('startLocation') ? document.getElementById('startLocation').value.trim() : '';
+            const destination = document.getElementById('destination') ? document.getElementById('destination').value.trim() : '';
+            const tripPurpose = document.getElementById('tripPurpose') ? document.getElementById('tripPurpose').value : '';
+            const waybills = document.getElementById('waybills').value.trim();
+            const startTime = document.getElementById('startTime') ? document.getElementById('startTime').value : new Date().toISOString();
             const pendingLoc = document.getElementById('locationSelect').value;
 
             if (pendingLoc && !startLocations.includes(pendingLoc)) startLocations.push(pendingLoc);
-            if(!vehicleReg || !driverName || isNaN(startMeter) || startLocations.length === 0) { showToast("⚠️ Required fields missing!", "error"); return; }
+            if (!vehicleReg || !driverName || isNaN(startMeter) || !startLocation || !destination || !tripPurpose || startLocations.length === 0) {
+                showToast('⚠️ Required fields missing!', 'error');
+                return;
+            }
 
-            await db.trips.add({
-                date: new Date().toLocaleString(), vehicleReg, driverName, waybills, locations: [...startLocations], 
-                startMeter, endMeter: null, distance: null, expenses: null, status: 'Ongoing', remarks: '', username: currentUser.username, isLocked: false
+            const tripRef = await addDoc(collection(db, 'trips'), {
+                tripId: `TRIP-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${Math.floor(Math.random() * 9000) + 1000}`,
+                date: new Date().toLocaleString(),
+                createdAt: new Date().toISOString(),
+                vehicleReg,
+                driverName,
+                startLocation,
+                destination,
+                purpose: tripPurpose,
+                waybills,
+                locations: [...startLocations],
+                startMeter,
+                startTime,
+                endMeter: null,
+                endTime: null,
+                duration: null,
+                distance: null,
+                fuelAdded: null,
+                fuelCost: null,
+                costPerKm: null,
+                fuelConsumption: null,
+                remarks: '',
+                status: 'Open',
+                username: currentUser.username,
+                isLocked: false
             });
 
-            showToast("🚀 Dispatch Created!", "success");
-            document.getElementById('waybills').value = ''; document.getElementById('locationSelect').value = '';
-            startLocations = []; renderLocations(); loadTrips();
+            const vehicleDocId = await getVehicleDocId(vehicleReg);
+            if (vehicleDocId) {
+                await updateDoc(doc(db, 'vehicles', vehicleDocId), { status: 'On Trip', currentMeter: startMeter });
+            }
+
+            await logAudit('Trip Created', `Trip ${tripRef.id} created by ${currentUser.username} for ${vehicleReg}`);
+            showToast('🚀 Dispatch Created!', 'success');
+            document.getElementById('waybills').value = '';
+            if (document.getElementById('startLocation')) document.getElementById('startLocation').value = '';
+            if (document.getElementById('destination')) document.getElementById('destination').value = '';
+            if (document.getElementById('tripPurpose')) document.getElementById('tripPurpose').value = '';
+            if (document.getElementById('startTime')) document.getElementById('startTime').value = '';
+            startLocations = [];
+            renderLocations();
+            await loadTrips();
+            await loadSelectData();
+        }
+
+        async function loadOverview() {
+            const tripsSnapshot = await getDocs(collection(db, 'trips'));
+            const trips = tripsSnapshot.docs.map(d => d.data());
+            const openCount = trips.filter(t => !t.isLocked).length;
+            const totalKm = trips.reduce((sum, t) => sum + (t.distance || 0), 0);
+            const vehiclesSnapshot = await getDocs(collection(db, 'vehicles'));
+            const vehicles = vehiclesSnapshot.docs.map(d => d.data());
+            const onTripCount = vehicles.filter(v => v.status === 'On Trip').length;
+            const availableVehiclesSnapshot = await getDocs(query(collection(db, 'vehicles'), where('status', '==', 'Available')));
+            document.getElementById('overviewOpenTrips').innerText = openCount;
+            document.getElementById('overviewOnTrip').innerText = onTripCount;
+            document.getElementById('overviewTotalKm').innerText = `${totalKm.toFixed(0)} Km`;
+            document.getElementById('overviewAvailableVehicles').innerText = availableVehiclesSnapshot.size;
         }
 
         async function loadTrips() {
-            const allMyTrips = await db.trips.where({username: currentUser.username}).reverse().toArray();
+            const tripsRef = collection(db, 'trips');
+            const q = currentUser && currentUser.role !== 'admin'
+                ? query(tripsRef, where('username', '==', currentUser.username), orderBy('createdAt', 'desc'))
+                : query(tripsRef, orderBy('createdAt', 'desc'));
+            const snapshot = await getDocs(q);
+            const allMyTrips = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
             const ongoing = allMyTrips.filter(t => !t.isLocked);
             const completed = allMyTrips.filter(t => t.isLocked).slice(0, 10);
 
             document.getElementById('ongoingTripList').innerHTML = ongoing.length ? ongoing.map(t => `
                 <tr class="hover:bg-amber-100/50">
                     <td class="px-4 py-3"><div class="font-black text-slate-800">${t.driverName}</div><div class="text-amber-700 font-bold text-xs">${t.vehicleReg}</div></td>
-                    <td class="px-4 py-3 text-sm font-bold text-slate-700">${t.locations.join(' ➔ ')} <br><span class="text-[10px] text-slate-500 font-normal">Docs: ${t.waybills||'N/A'}</span></td>
-                    <td class="px-4 py-3 font-black text-slate-700">${t.startMeter} Km</td>
+                    <td class="px-4 py-3 text-sm font-bold text-slate-700">${(t.locations || []).join(' ➔ ')} <br><span class="text-[10px] text-slate-500 font-normal">Docs: ${t.waybills || 'N/A'}</span></td>
+                    <td class="px-4 py-3 font-black text-slate-700">${t.startMeter || 0} Km</td>
                     <td class="px-4 py-3 text-right">
-                        <button onclick="openModal(${t.id})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 shadow-md">CLOSE DISPATCH</button>
+                        <button onclick="openModal('${t.id}')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 shadow-md">CLOSE DISPATCH</button>
                     </td>
                 </tr>
             `).join('') : `<tr><td colspan="4" class="text-center p-4 text-sm text-slate-400 font-bold">No active dispatches.</td></tr>`;
@@ -296,70 +569,131 @@
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 text-xs font-bold text-slate-500">ID: #${t.id}<br>${t.date.split(',')[0]}</td>
                     <td class="px-4 py-3"><div class="font-black text-slate-800">${t.driverName}</div><div class="text-xs font-bold text-slate-500">${t.vehicleReg}</div></td>
-                    <td class="px-4 py-3"><div class="font-black text-indigo-700">${t.distance} Km</div><div class="text-xs font-bold text-slate-500">Exp: Rs.${t.expenses}</div></td>
+                    <td class="px-4 py-3"><div class="font-black text-indigo-700">${t.distance || 0} Km</div><div class="text-xs font-bold text-slate-500">Fuel: Rs.${t.fuelCost || t.expenses || 0}</div></td>
                     <td class="px-4 py-3 text-center">
-                        <div class="mb-1"><span class="px-2 py-1 ${badge} border rounded text-[10px] font-black uppercase">${t.status}</span></div>
-                        <button onclick="printReceipt(${t.id})" class="text-indigo-600 hover:text-indigo-800 text-xs font-bold underline">🖨️ Print Pass</button>
+                        <div class="mb-1"><span class="px-2 py-1 ${badge} border rounded text-[10px] font-black uppercase">${t.status || 'Completed'}</span></div>
+                        <button onclick="printReceipt('${t.id}')" class="text-indigo-600 hover:text-indigo-800 text-xs font-bold underline">🖨️ Print Pass</button>
                     </td>
                 </tr>
             `}).join('') : `<tr><td colspan="4" class="text-center p-4 text-sm text-slate-400 font-bold">No history found.</td></tr>`;
         }
 
         async function openModal(id) {
-            const t = await db.trips.get(id);
-            document.getElementById('updateTripId').value = t.id; document.getElementById('modalTripIdTxt').innerText = t.id;
+            const tripDoc = await getDoc(doc(db, 'trips', id));
+            const t = tripDoc.data();
+            document.getElementById('updateTripId').value = id;
+            document.getElementById('modalTripIdTxt').innerText = id;
             document.getElementById('hiddenStartMeter').value = t.startMeter;
             document.getElementById('modalDriverInfo').innerText = `${t.driverName} • ${t.vehicleReg}`;
             document.getElementById('modalMeterInfo').innerText = `${t.startMeter} Km`;
-            document.getElementById('modalEndMeter').value = ''; document.getElementById('modalTotalDist').innerText = '0 Km';
+            document.getElementById('modalEndMeter').value = '';
+            document.getElementById('modalTotalDist').innerText = '0 Km';
             document.getElementById('updateModal').classList.remove('hidden');
         }
+
         function closeModal() { document.getElementById('updateModal').classList.add('hidden'); }
+
         function calcModalDist() {
-            let s = parseFloat(document.getElementById('hiddenStartMeter').value) || 0, e = parseFloat(document.getElementById('modalEndMeter').value) || 0;
+            let s = parseFloat(document.getElementById('hiddenStartMeter').value) || 0;
+            let e = parseFloat(document.getElementById('modalEndMeter').value) || 0;
             document.getElementById('modalTotalDist').innerText = (e > s ? (e - s) : 0) + " Km";
         }
 
         async function finishTrip() {
-            const id = parseInt(document.getElementById('updateTripId').value), s = parseFloat(document.getElementById('hiddenStartMeter').value);
-            const e = parseFloat(document.getElementById('modalEndMeter').value), exp = parseFloat(document.getElementById('modalExpenses').value) || 0;
-            if(isNaN(e) || e < s) { showToast("⚠️ Invalid End Meter!", "error"); return; }
-            await db.trips.update(id, { endMeter: e, distance: e - s, expenses: exp, status: document.getElementById('modalStatus').value, isLocked: true });
-            showToast("🔒 Dispatch Closed!", "success"); closeModal(); loadTrips();
+            const id = document.getElementById('updateTripId').value;
+            const s = parseFloat(document.getElementById('hiddenStartMeter').value);
+            const e = parseFloat(document.getElementById('modalEndMeter').value);
+            const litres = parseFloat(document.getElementById('modalFuelLitres').value) || 0;
+            const fuelCost = parseFloat(document.getElementById('modalFuelCost').value) || 0;
+            const remarks = document.getElementById('modalRemarks').value.trim();
+            if (isNaN(e) || e < s) { showToast('⚠️ Invalid End Meter!', 'error'); return; }
+            const distance = e - s;
+            const costPerKm = distance ? parseFloat((fuelCost / distance).toFixed(2)) : 0;
+            const fuelConsumption = litres && distance ? parseFloat((distance / litres).toFixed(2)) : 0;
+            const status = document.getElementById('modalStatus').value;
+            await updateDoc(doc(db, 'trips', id), {
+                endMeter: e,
+                endTime: new Date().toISOString(),
+                duration: `${distance} Km`,
+                distance,
+                fuelAdded: litres,
+                fuelCost,
+                costPerKm,
+                fuelConsumption,
+                remarks,
+                status,
+                isLocked: true
+            });
+            const tripDoc = await getDoc(doc(db, 'trips', id));
+            const tripData = tripDoc.data();
+            const vehicleDocId = await getVehicleDocId(tripData.vehicleReg);
+            if (vehicleDocId) {
+                await updateDoc(doc(db, 'vehicles', vehicleDocId), { status: 'Available', currentMeter: e });
+            }
+            await logAudit('Trip Closed', `Trip ${tripData.tripId || id} closed by ${currentUser.username}`);
+            showToast('🔒 Dispatch Closed!', 'success');
+            closeModal();
+            await loadTrips();
+            await loadSelectData();
         }
 
-        // Feature: Print Receipt / Gate Pass
+        async function logAudit(action, details) {
+            await addDoc(collection(db, 'auditLogs'), {
+                action,
+                details,
+                user: currentUser.username,
+                timestamp: new Date().toISOString()
+            });
+        }
+
         async function printReceipt(id) {
-            const t = await db.trips.get(id);
+            const tripDoc = await getDoc(doc(db, 'trips', id));
+            const t = tripDoc.data();
             const printContent = `
                 <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px; border: 2px dashed #333;">
                     <h2 style="text-align: center; margin: 0; color: #333;">COURIER GATE PASS</h2>
                     <p style="text-align: center; font-size: 12px; margin-top: 5px; color: #666;">Generated by CourierSync Pro</p>
                     <hr style="border-top: 1px dashed #ccc; margin: 15px 0;">
-                    <p><strong>Dispatch ID:</strong> #${t.id}</p>
+                    <p><strong>Dispatch ID:</strong> #${id}</p>
                     <p><strong>Date:</strong> ${t.date}</p>
                     <p><strong>Driver:</strong> ${t.driverName}</p>
                     <p><strong>Vehicle:</strong> ${t.vehicleReg}</p>
                     <hr style="border-top: 1px dashed #ccc; margin: 15px 0;">
-                    <p><strong>Destinations:</strong> ${t.locations.join(' -> ')}</p>
+                    <p><strong>Destinations:</strong> ${((t.locations || [])).join(' -> ')}</p>
                     <p><strong>Waybills:</strong> ${t.waybills || 'None'}</p>
                     <hr style="border-top: 1px dashed #ccc; margin: 15px 0;">
                     <p><strong>Start Meter:</strong> ${t.startMeter} Km</p>
                     <p><strong>End Meter:</strong> ${t.endMeter} Km</p>
                     <p><strong>Total Distance:</strong> ${t.distance} Km</p>
-                    <p><strong>Expenses Claim:</strong> Rs. ${t.expenses}</p>
+                    <p><strong>Fuel Added:</strong> ${t.fuelAdded || 0} L</p>
+                    <p><strong>Fuel Cost:</strong> Rs. ${t.fuelCost || t.expenses || 0}</p>
+                    <p><strong>Cost / Km:</strong> Rs. ${t.costPerKm || 0}</p>
+                    <p><strong>Consumption:</strong> ${t.fuelConsumption ? `${t.fuelConsumption} Km/L` : 'N/A'}</p>
+                    <p><strong>Remarks:</strong> ${t.remarks || 'None'}</p>
                     <h3 style="text-align: center; background: #eee; padding: 10px; border-radius: 5px;">STATUS: ${t.status.toUpperCase()}</h3>
                     <p style="text-align: center; font-size: 10px; margin-top: 20px;">Signature: .......................................</p>
                 </div>
             `;
             const printWindow = window.open('', '', 'height=600,width=800');
-            printWindow.document.write('<html><head><title>Print Pass - #'+id+'</title></head><body>');
+            printWindow.document.write('<html><head><title>Print Pass - #' + id + '</title></head><body>');
             printWindow.document.write(printContent);
             printWindow.document.write('</body></html>');
             printWindow.document.close();
             printWindow.focus();
             setTimeout(() => { printWindow.print(); printWindow.close(); }, 500);
         }
+
+        window.login = login;
+        window.logout = logout;
+        window.fetchLastMeter = fetchLastMeter;
+        window.addLocation = addLocation;
+        window.startTrip = startTrip;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.finishTrip = finishTrip;
+        window.calcModalDist = calcModalDist;
+        window.printReceipt = printReceipt;
+        window.removeLocation = removeLocation;
     </script>
 </body>
 </html>

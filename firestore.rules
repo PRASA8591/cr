@@ -1,0 +1,19 @@
+// Firestore security rules for CourierSync Pro
+// WARNING: This rule set is a minimal development configuration.
+// If you add Firebase Authentication, update the rules to enforce auth and role checks.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read and write access for all documents while using the app without Firebase Auth.
+    // For production, replace with an authenticated rule.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+
+// Secure alternative when using Firebase Authentication:
+// match /{document=**} {
+//   allow read, write: if request.auth != null;
+// }
