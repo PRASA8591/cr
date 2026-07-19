@@ -323,9 +323,12 @@
 
         async function seedAdminUser() {
             const usersRef = collection(db, 'users');
-            const q = query(usersRef, where('username', '==', 'admin'));
-            const snapshot = await getDocs(q);
-            if (snapshot.empty) {
+            const snapshot = await getDocs(usersRef);
+            const adminExists = snapshot.docs.some(doc => {
+                const data = doc.data();
+                return data.username && data.username.toLowerCase() === 'admin';
+            });
+            if (!adminExists) {
                 await addDoc(usersRef, { username: 'admin', displayName: 'Administrator', password: '123', role: 'admin' });
             }
         }
@@ -350,10 +353,18 @@
             const p = document.getElementById('password').value.trim();
             const normalizedUsername = rawUsername.toLowerCase();
             const usersRef = collection(db, 'users');
-            let snapshot = await getDocs(query(usersRef, where('username', '==', normalizedUsername), where('password', '==', p)));
 
-            if (snapshot.empty && rawUsername !== normalizedUsername) {
-                snapshot = await getDocs(query(usersRef, where('username', '==', rawUsername), where('password', '==', p)));
+            // Try exact match first, then fallback to case-insensitive match in JS
+            let snapshot = await getDocs(query(usersRef, where('username', '==', normalizedUsername), where('password', '==', p)));
+            if (snapshot.empty) {
+                const allUsers = await getDocs(usersRef);
+                const match = allUsers.docs.find(doc => {
+                    const data = doc.data();
+                    return data.password === p && data.username && data.username.toLowerCase() === normalizedUsername;
+                });
+                if (match) {
+                    snapshot = { empty: false, docs: [match] };
+                }
             }
 
             if (!snapshot.empty) {
