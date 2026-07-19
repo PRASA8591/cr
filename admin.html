@@ -137,22 +137,23 @@
                     <div class="bg-gradient-to-br from-indigo-800 via-slate-900 to-slate-950 text-slate-50 rounded-3xl p-6 shadow-2xl border border-indigo-700">
                         <div class="flex items-center justify-between gap-3 mb-4">
                             <div>
-                                <h2 class="text-base font-black">Driver / User Management</h2>
-                                <p class="text-xs text-slate-300">Create new users and assign roles.</p>
+                                <h2 class="text-base font-black">Driver & User Registration</h2>
+                                <p class="text-xs text-slate-300">Map a driver's full name to an active portal profile.</p>
                             </div>
                             <span class="bg-amber-300 text-slate-950 rounded-full px-3 py-1 text-[11px] uppercase">Role</span>
                         </div>
                         <div class="grid gap-3">
-                            <input type="text" id="newUsername" placeholder="Username" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
-                            <input type="password" id="newPassword" placeholder="Password" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
+                            <input type="text" id="newDriverName" placeholder="Driver Full Name (For Display)" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
+                            <input type="text" id="newUsername" placeholder="Username (For Login Only)" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
+                            <input type="password" id="newPassword" placeholder="Secure Password" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
                             <select id="userRole" class="w-full px-4 py-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none">
-                                <option value="user">User</option>
-                                <option value="admin">Admin</option>
+                                <option value="user">Courier / Driver Staff</option>
+                                <option value="admin">Admin Operations Manager</option>
                             </select>
                         </div>
-                        <button onclick="addUser()" class="mt-4 w-full bg-amber-400 text-slate-950 rounded-2xl py-3 font-bold uppercase tracking-[0.14em] hover:bg-amber-300 transition">Add User</button>
+                        <button onclick="addUser()" class="mt-4 w-full bg-amber-400 text-slate-950 rounded-2xl py-3 font-bold uppercase tracking-[0.14em] hover:bg-amber-300 transition">Create Driver Account</button>
                         <div class="mt-4 rounded-3xl border border-slate-700 bg-slate-900 p-4 h-72 overflow-y-auto text-xs text-slate-300">
-                            <div class="font-black text-slate-100 mb-2">Users</div>
+                            <div class="font-black text-slate-100 mb-2">Registered Operations Staff</div>
                             <ul id="userList" class="space-y-2"></ul>
                         </div>
                     </div>
@@ -185,7 +186,6 @@
         </details>
     </div>
 
-    <!-- Admin Override Delete Logic remains same as standard deletion -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
@@ -228,34 +228,30 @@
 
         async function loadConfig() {
             const vehiclesSnapshot = await getDocs(collection(db, 'vehicles'));
-            const driversSnapshot = await getDocs(collection(db, 'drivers'));
-            const locationsSnapshot = await getDocs(collection(db, 'locations'));
             const usersSnapshot = await getDocs(collection(db, 'users'));
             const maintenanceSnapshot = await getDocs(collection(db, 'maintenance'));
             const incidentsSnapshot = await getDocs(collection(db, 'incidents'));
             const auditSnapshot = await getDocs(query(collection(db, 'auditLogs'), orderBy('timestamp', 'desc'), limit(20)));
 
             const v = vehiclesSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
-            const d = driversSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
-            const l = locationsSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
             const u = usersSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
             const m = maintenanceSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
             const i = incidentsSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
             const a = auditSnapshot.docs.map(d => ({ id: d.id, ...d.data()}));
 
             document.getElementById('vehicleList').innerHTML = v.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.regNo}</span><button onclick="del('vehicles','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('');
-            document.getElementById('driverList').innerHTML = d.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('drivers','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('');
-            document.getElementById('locationList').innerHTML = l.map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('locations','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('');
+            
             document.getElementById('userList').innerHTML = u.length
-                ? u.sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || '')).map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span><strong>${i.displayName || i.username}</strong> <span class="text-slate-500 text-[11px]">[${i.role || 'user'}]</span></span><button onclick="del('users','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('')
+                ? u.sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || '')).map(i => `<li class="flex justify-between border-b border-slate-200 py-1"><span><strong>${i.displayName || i.username}</strong> <span class="text-slate-400 text-[11px]">(@${i.username})</span> <span class="text-slate-500 text-[11px]">[${i.role || 'user'}]</span></span><button onclick="del('users','${i.id}')" class="text-red-500 font-bold">X</button></li>`).join('')
                 : '<li class="text-slate-400 text-xs">No user accounts yet.</li>';
+                
             document.getElementById('maintenanceList').innerHTML = m.map(r => `<li class="border-b border-slate-200 py-1 text-xs"><span class="font-bold">${r.vehicle}</span> • ${r.nextKm ? `Next KM: ${r.nextKm}` : ''} ${r.nextDate ? `• ${r.nextDate}` : ''}</li>`).join('');
             document.getElementById('incidentList').innerHTML = i.map(r => `<li class="border-b border-slate-200 py-1 text-xs"><span class="font-bold">${r.vehicle}</span> • ${r.date} • Rs.${r.cost}<div class="text-slate-500">${r.description}</div></li>`).join('');
             document.getElementById('auditList').innerHTML = a.map(r => `<li class="border-b border-slate-200 py-2"><div class="text-[11px] font-bold text-slate-700">${r.action}</div><div class="text-[10px] text-slate-500">${new Date(r.timestamp).toLocaleString()} by ${r.user}</div><div class="text-[11px] text-slate-600">${r.details}</div></li>`).join('');
         }
 
         async function del(collectionName, id) {
-            if (!confirm('Delete?')) return;
+            if (!confirm('Delete record parameters permanently?')) return;
             await deleteDoc(doc(db, collectionName, id));
             await loadConfig();
             await loadAllTrips();
@@ -281,18 +277,6 @@
             await loadConfig();
         }
 
-        async function addDriver() {
-            const name = document.getElementById('driverName').value.trim();
-            const phone = document.getElementById('driverPhone').value.trim();
-            const license = document.getElementById('driverLicense').value.trim();
-            if (!name || !phone || !license) return;
-            await addDoc(collection(db, 'drivers'), { name, phone, license });
-            document.getElementById('driverName').value = '';
-            document.getElementById('driverPhone').value = '';
-            document.getElementById('driverLicense').value = '';
-            await loadConfig();
-        }
-
         async function addLocation() {
             const name = document.getElementById('locName').value.trim();
             if (!name) return;
@@ -302,26 +286,47 @@
         }
 
         async function addUser() {
+            const driverNameRaw = document.getElementById('newDriverName').value.trim();
             const usernameRaw = document.getElementById('newUsername').value.trim();
             const password = document.getElementById('newPassword').value.trim();
             const role = document.getElementById('userRole').value;
-            if (!usernameRaw || !password || !role) return;
-            const username = usernameRaw.toLowerCase();
-
-            const usersSnapshot = await getDocs(collection(db, 'users'));
-            const duplicate = usersSnapshot.docs.some(doc => {
-                const data = doc.data();
-                return data.username && data.username.toLowerCase() === username;
-            });
-            if (duplicate) {
-                alert('A user with that username already exists.');
+            
+            if (!driverNameRaw || !usernameRaw || !password || !role) {
+                alert('Please fill out all registration fields.');
                 return;
             }
+            
+            const username = usernameRaw.toLowerCase();
+            
+            try {
+                const usersSnapshot = await getDocs(collection(db, 'users'));
+                const duplicate = usersSnapshot.docs.some(doc => {
+                    const data = doc.data();
+                    return data.username && data.username.toLowerCase() === username;
+                });
+                
+                if (duplicate) {
+                    alert('An identity register profile containing that specific username already exists.');
+                    return;
+                }
 
-            await addDoc(collection(db, 'users'), { username, displayName: usernameRaw, password, role, createdAt: new Date().toISOString() });
-            document.getElementById('newUsername').value = '';
-            document.getElementById('newPassword').value = '';
-            await loadConfig();
+                await addDoc(collection(db, 'users'), { 
+                    username, 
+                    displayName: driverNameRaw, 
+                    password, 
+                    role, 
+                    createdAt: new Date().toISOString() 
+                });
+                
+                document.getElementById('newDriverName').value = '';
+                document.getElementById('newUsername').value = '';
+                document.getElementById('newPassword').value = '';
+                alert('Driver and system access node securely generated!');
+                await loadConfig();
+            } catch (error) {
+                console.error("Error creating user profile: ", error);
+                alert('Failed to establish remote commit ledger write parameters.');
+            }
         }
 
         async function addMaintenance() {
@@ -398,14 +403,14 @@
 
             const html = trips.map(t => {
                 totDist += (t.distance || 0);
-                totExp += (t.expenses || 0);
+                totExp += (t.fuelCost || 0);
                 driverCountMap[t.driverName] = (driverCountMap[t.driverName] || 0) + 1;
 
                 const lockBadge = t.isLocked ? '<span class="bg-slate-200 text-slate-800 px-1 rounded text-[10px] ml-1">LOCKED</span>' : '<span class="bg-amber-200 text-amber-800 px-1 rounded text-[10px] ml-1">ONGOING</span>';
                 return `
                 <tr class="hover:bg-indigo-50 border-b border-slate-100 data-row">
                     <td class="px-4 py-3 text-sm">
-                        <div class="font-black text-slate-800">#${t.id}</div><div class="text-[10px] text-slate-500 font-bold">${t.date.split(',')[0]}</div>
+                        <div class="font-black text-slate-800">#${t.tripId || t.id.slice(0,8)}</div><div class="text-[10px] text-slate-500 font-bold">${t.date.split(',')[0]}</div>
                     </td>
                     <td class="px-4 py-3 text-sm">
                         <div class="font-black">${t.driverName}</div><div class="text-xs font-bold text-indigo-600">${t.vehicleReg}</div>
@@ -415,7 +420,7 @@
                         <div class="text-[10px] bg-slate-100 px-1 inline-block border rounded mt-1">Docs: ${t.waybills || '-'}</div>
                     </td>
                     <td class="px-4 py-3 text-sm">
-                        <div class="text-xs font-bold text-slate-800">Dist: ${t.distance || 0}Km</div><div class="text-xs font-bold text-red-600">Rs.${t.expenses || 0}</div>
+                        <div class="text-xs font-bold text-slate-800">Dist: ${t.distance || 0}Km</div><div class="text-xs font-bold text-red-600">Rs.${t.fuelCost || 0}</div>
                     </td>
                     <td class="px-4 py-3 text-sm font-black">${t.status} ${lockBadge}</td>
                     <td class="px-4 py-3 text-right">
@@ -485,7 +490,7 @@
             trips.forEach(t => {
                 const locs = (t.locations || []).join(' -> ');
                 const row = [
-                    t.id,
+                    t.tripId || t.id,
                     `"${t.date}"`,
                     `"${t.vehicleReg || ''}"`,
                     `"${t.driverName || ''}"`,
@@ -494,7 +499,7 @@
                     t.startMeter || 0,
                     t.endMeter || 0,
                     t.distance || 0,
-                    t.expenses || 0,
+                    t.fuelCost || 0,
                     `"${t.status || ''}"`,
                     `"${t.username || ''}"`
                 ].join(',');
@@ -511,7 +516,6 @@
         }
 
         window.addVehicle = addVehicle;
-        window.addDriver = addDriver;
         window.addLocation = addLocation;
         window.addUser = addUser;
         window.addMaintenance = addMaintenance;
