@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - CourierSync Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans pb-10">
+
+    <nav class="bg-slate-900 p-4 text-white flex justify-between items-center shadow-lg">
+        <h1 class="text-xl font-black tracking-wider text-amber-400">ADMINISTRATOR <span class="text-slate-400 font-normal text-sm">| WMS</span></h1>
+        <div><a href="index.html" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm font-bold transition">← Exit to Portal</a></div>
+    </nav>
+
+    <div class="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+        
+        <!-- Dashboard Analytics -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-xs font-bold text-slate-500 uppercase">Total System Trips</h3>
+                <p id="kpiTrips" class="text-4xl font-black text-indigo-700 mt-1">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-xs font-bold text-slate-500 uppercase">Total Distance Logged</h3>
+                <p id="kpiDist" class="text-4xl font-black text-emerald-600 mt-1">0 <span class="text-lg">Km</span></p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-xs font-bold text-slate-500 uppercase">Total Expenses Claimed</h3>
+                <p id="kpiExp" class="text-4xl font-black text-red-600 mt-1"><span class="text-lg">Rs.</span> 0</p>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h2 class="text-lg font-black text-slate-800 mb-4 uppercase">Analytics: Trips per Driver</h2>
+            <div class="h-64 w-full">
+                <canvas id="driverChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Master Trip Log with Search & CSV Export -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b bg-slate-50 flex flex-col md:flex-row justify-between items-center gap-4">
+                <h2 class="text-lg font-black text-slate-800 uppercase">Database Registry</h2>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <!-- Live Search Field -->
+                    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search Vehicle, Driver, Waybill..." class="px-4 py-2 border rounded-lg outline-none font-medium text-sm w-full md:w-64 focus:border-indigo-500">
+                    <!-- Export to Excel/CSV Button -->
+                    <button onclick="exportToCSV()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-black hover:bg-emerald-700 shadow-md flex items-center gap-2 whitespace-nowrap">
+                        📄 Export CSV
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200" id="masterTable">
+                    <thead class="bg-slate-100">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-black text-slate-600 uppercase">ID/Date</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-slate-600 uppercase">Driver / Vehicle</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-slate-600 uppercase">Waybills & Routes</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-slate-600 uppercase">Meters & Exp</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-slate-600 uppercase">Status</th>
+                            <th class="px-4 py-3 text-right text-xs font-black text-slate-600 uppercase">Admin Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allTripsList" class="divide-y divide-slate-100 bg-white"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Basic Data Registrations (Collapsible for cleaner UI) -->
+        <details class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 cursor-pointer">
+            <summary class="font-black text-slate-800 uppercase outline-none">⚙️ Open System Configuration (Add Vehicles/Drivers/Users)</summary>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 cursor-default">
+                <!-- Condensed config forms for admin -->
+                <div class="p-4 border rounded-xl bg-slate-50">
+                    <h2 class="font-bold text-sm mb-2">Vehicles</h2>
+                    <input type="text" id="regNo" placeholder="No (WP-CAA-1234)" class="w-full px-2 py-1 border rounded mb-1 text-sm"><input type="text" id="vType" placeholder="Type" class="w-full px-2 py-1 border rounded mb-2 text-sm"><button onclick="addVehicle()" class="w-full bg-slate-800 text-white rounded text-sm py-1 font-bold">Add</button>
+                    <ul id="vehicleList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
+                </div>
+                <div class="p-4 border rounded-xl bg-slate-50">
+                    <h2 class="font-bold text-sm mb-2">Drivers</h2>
+                    <input type="text" id="driverName" placeholder="Name" class="w-full px-2 py-1 border rounded mb-1 text-sm"><input type="text" id="driverPhone" placeholder="Phone" class="w-full px-2 py-1 border rounded mb-2 text-sm"><button onclick="addDriver()" class="w-full bg-slate-800 text-white rounded text-sm py-1 font-bold">Add</button>
+                    <ul id="driverList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
+                </div>
+                <div class="p-4 border rounded-xl bg-slate-50">
+                    <h2 class="font-bold text-sm mb-2">Locations</h2>
+                    <input type="text" id="locName" placeholder="Location" class="w-full px-2 py-1 border rounded mb-2 text-sm"><button onclick="addLocation()" class="w-full bg-slate-800 text-white rounded text-sm py-1 font-bold">Add</button>
+                    <ul id="locationList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
+                </div>
+                <div class="p-4 border rounded-xl bg-slate-50">
+                    <h2 class="font-bold text-sm mb-2">Users</h2>
+                    <input type="text" id="newUsername" placeholder="User" class="w-full px-2 py-1 border rounded mb-1 text-sm"><input type="password" id="newPassword" placeholder="Pass" class="w-full px-2 py-1 border rounded mb-1 text-sm"><select id="userRole" class="w-full px-2 py-1 border rounded mb-2 text-sm"><option value="user">User</option><option value="admin">Admin</option></select><button onclick="addUser()" class="w-full bg-amber-500 text-slate-900 rounded text-sm py-1 font-bold">Add</button>
+                    <ul id="userList" class="mt-2 text-xs h-24 overflow-y-auto"></ul>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- Admin Override Delete Logic remains same as standard deletion -->
+    <script>
+        const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'admin') window.location.href = 'index.html';
+
+        const db = new Dexie("CourierDB");
+        db.version(4).stores({
+            users: "++id, username, password, role", vehicles: "++id, regNo, type", drivers: "++id, name, phone", locations: "++id, name",
+            trips: "++id, date, vehicleReg, driverName, locations, waybills, startMeter, endMeter, distance, expenses, status, remarks, username, isLocked"
+        });
+        db.open();
+
+        let driverChartInstance = null; // Store chart instance
+
+        window.onload = () => { loadConfig(); loadAllTrips(); };
+
+        // Configuration basic loads
+        async function loadConfig() {
+            let v = await db.vehicles.toArray(), d = await db.drivers.toArray(), l = await db.locations.toArray(), u = await db.users.toArray();
+            document.getElementById('vehicleList').innerHTML = v.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.regNo}</span><button onclick="del('vehicles',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
+            document.getElementById('driverList').innerHTML = d.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('drivers',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
+            document.getElementById('locationList').innerHTML = l.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.name}</span><button onclick="del('locations',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
+            document.getElementById('userList').innerHTML = u.map(i=>`<li class="flex justify-between border-b border-slate-200 py-1"><span>${i.username}</span><button onclick="del('users',${i.id})" class="text-red-500 font-bold">X</button></li>`).join('');
+        }
+        async function del(store, id) { if(confirm("Delete?")) { await db[store].delete(id); loadConfig(); } }
+        async function addVehicle() { await db.vehicles.add({regNo:document.getElementById('regNo').value.toUpperCase(), type:document.getElementById('vType').value}); loadConfig(); }
+        async function addDriver() { await db.drivers.add({name:document.getElementById('driverName').value, phone:document.getElementById('driverPhone').value}); loadConfig(); }
+        async function addLocation() { await db.locations.add({name:document.getElementById('locName').value}); loadConfig(); }
+        async function addUser() { await db.users.add({username:document.getElementById('newUsername').value, password:document.getElementById('newPassword').value, role:document.getElementById('userRole').value}); loadConfig(); }
+
+        // --- Core Admin Dashboard Data ---
+        async function loadAllTrips() {
+            const trips = await db.trips.reverse().toArray();
+            
+            // Calculate KPIs
+            let totDist = 0, totExp = 0;
+            let driverCountMap = {}; // For Chart
+
+            let html = trips.map(t => {
+                totDist += (t.distance || 0); totExp += (t.expenses || 0);
+                
+                // For Chart Data
+                driverCountMap[t.driverName] = (driverCountMap[t.driverName] || 0) + 1;
+
+                let lockBadge = t.isLocked ? '<span class="bg-slate-200 text-slate-800 px-1 rounded text-[10px] ml-1">LOCKED</span>' : '<span class="bg-amber-200 text-amber-800 px-1 rounded text-[10px] ml-1">ONGOING</span>';
+                return `
+                <tr class="hover:bg-indigo-50 border-b border-slate-100 data-row">
+                    <td class="px-4 py-3 text-sm">
+                        <div class="font-black text-slate-800">#${t.id}</div><div class="text-[10px] text-slate-500 font-bold">${t.date.split(',')[0]}</div>
+                    </td>
+                    <td class="px-4 py-3 text-sm">
+                        <div class="font-black">${t.driverName}</div><div class="text-xs font-bold text-indigo-600">${t.vehicleReg}</div>
+                    </td>
+                    <td class="px-4 py-3 text-sm">
+                        <div class="text-xs font-bold text-slate-700">${t.locations ? t.locations.join('➔') : ''}</div>
+                        <div class="text-[10px] bg-slate-100 px-1 inline-block border rounded mt-1">Docs: ${t.waybills || '-'}</div>
+                    </td>
+                    <td class="px-4 py-3 text-sm">
+                        <div class="text-xs font-bold text-slate-800">Dist: ${t.distance||0}Km</div><div class="text-xs font-bold text-red-600">Rs.${t.expenses||0}</div>
+                    </td>
+                    <td class="px-4 py-3 text-sm font-black">${t.status} ${lockBadge}</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="deleteTrip(${t.id})" class="text-red-500 font-bold text-xs hover:underline">Force Delete</button>
+                    </td>
+                </tr>
+            `}).join('');
+
+            document.getElementById('allTripsList').innerHTML = html;
+            
+            // Update KPIs
+            document.getElementById('kpiTrips').innerText = trips.length;
+            document.getElementById('kpiDist').innerHTML = `${totDist} <span class="text-lg text-slate-400">Km</span>`;
+            document.getElementById('kpiExp').innerHTML = `<span class="text-lg text-slate-400">Rs.</span> ${totExp}`;
+
+            // Draw Chart
+            renderChart(driverCountMap);
+        }
+
+        async function deleteTrip(id) {
+            if(confirm("DANGER: Force deleting this record permanently. Proceed?")) {
+                await db.trips.delete(id); loadAllTrips();
+            }
+        }
+
+        // --- Feature: Live Search Filter ---
+        function filterTable() {
+            let input = document.getElementById("searchInput").value.toUpperCase();
+            let rows = document.querySelectorAll("#allTripsList .data-row");
+            rows.forEach(row => {
+                let text = row.innerText.toUpperCase();
+                row.style.display = text.includes(input) ? "" : "none";
+            });
+        }
+
+        // --- Feature: Chart.js Rendering ---
+        function renderChart(dataMap) {
+            const ctx = document.getElementById('driverChart').getContext('2d');
+            const labels = Object.keys(dataMap);
+            const data = Object.values(dataMap);
+
+            if(driverChartInstance) driverChartInstance.destroy(); // Destroy old chart before re-drawing
+
+            driverChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Trips Completed',
+                        data: data,
+                        backgroundColor: 'rgba(79, 70, 229, 0.7)', // Indigo 600
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+            });
+        }
+
+        // --- Feature: Export to CSV (Excel) ---
+        async function exportToCSV() {
+            const trips = await db.trips.toArray();
+            if(trips.length === 0) { alert("No data to export!"); return; }
+
+            // Create CSV Headers
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "TripID,Date,Vehicle,Driver,Waybills,Locations,StartMeter,EndMeter,Distance(Km),Expenses(Rs),Status,LockedBy\n";
+
+            // Append Data
+            trips.forEach(t => {
+                let locs = t.locations ? t.locations.join(' -> ') : '';
+                // Escape quotes and commas for CSV format
+                let row = [
+                    t.id, `"${t.date}"`, `"${t.vehicleReg}"`, `"${t.driverName}"`, `"${t.waybills||''}"`, `"${locs}"`, 
+                    t.startMeter, (t.endMeter||0), (t.distance||0), (t.expenses||0), `"${t.status}"`, `"${t.username}"`
+                ].join(",");
+                csvContent += row + "\n";
+            });
+
+            // Trigger Download
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `CourierSync_Report_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
