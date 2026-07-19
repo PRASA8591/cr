@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourierSync Pro - Advanced</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800 pb-10">
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <nav class="bg-indigo-800 p-4 text-white shadow-lg flex justify-between items-center" id="navbar" style="display: none;">
+        <div class="flex items-center gap-3">
+            <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <div>
+                <h1 class="text-xl font-black tracking-wider uppercase leading-tight">CourierSync<span class="text-amber-400">Pro</span></h1>
+                <div id="liveClock" class="text-xs text-indigo-200 font-mono"></div>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <span id="welcomeText" class="font-bold text-indigo-100 hidden md:block bg-indigo-900 px-3 py-1 rounded-full"></span>
+            <a href="admin.html" id="adminBtn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-4 py-2 rounded-md font-bold transition hidden shadow-md">Admin Panel</a>
+            <button onclick="logout()" class="bg-slate-800 hover:bg-slate-900 px-4 py-2 rounded-md transition shadow-md">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Login -->
+    <div id="loginSection" class="flex items-center justify-center min-h-screen bg-slate-200">
+        <div class="bg-white p-10 rounded-2xl shadow-2xl w-full max-w-sm border-t-8 border-indigo-700">
+            <h2 class="text-3xl font-black text-indigo-800 text-center mb-1">LOGIN</h2>
+            <p class="text-center text-sm text-slate-500 mb-6 font-medium">Advanced WMS Courier Portal</p>
+            <div id="loginError" class="bg-red-100 text-red-600 p-3 rounded-lg mb-4 text-sm font-bold hidden text-center border border-red-200">Invalid Credentials!</div>
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="Username" class="w-full px-4 py-3 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                <input type="password" id="password" placeholder="Password" class="w-full px-4 py-3 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                <button onclick="login()" class="w-full bg-indigo-700 text-white font-bold py-3 rounded-lg hover:bg-indigo-800 shadow-xl mt-2 transition transform hover:-translate-y-0.5">Secure Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardSection" class="p-4 md:p-8 hidden max-w-6xl mx-auto space-y-8">
+        
+        <!-- Start Trip Form -->
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-slate-200 relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-indigo-600 text-white px-6 py-1 rounded-bl-xl font-bold text-sm shadow-md">Dispatch Gateway</div>
+            <h2 class="text-2xl font-black mb-6 text-slate-800 flex items-center gap-2">🚀 Create Dispatch</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Vehicle <span class="text-red-500">*</span></label>
+                    <select id="vehicleSelect" onchange="fetchLastMeter()" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Driver <span class="text-red-500">*</span></label>
+                    <select id="driverSelect" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-bold text-slate-700"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Start Meter <span class="text-red-500">*</span></label>
+                    <input type="number" id="startMeter" class="w-full px-4 py-2 bg-indigo-50 border border-indigo-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 font-black text-indigo-900" placeholder="Auto-fills">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Waybills/Invoices</label>
+                    <input type="text" id="waybills" placeholder="e.g. INV-102, WB-405" class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 font-medium text-slate-700 text-sm">
+                </div>
+
+                <div class="md:col-span-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Routing (Destinations) <span class="text-red-500">*</span></label>
+                    <div class="flex gap-2 mb-3">
+                        <select id="locationSelect" class="flex-1 px-4 py-2 border rounded-lg outline-none focus:border-indigo-500 font-bold text-slate-700"></select>
+                        <button onclick="addLocation('start')" class="bg-slate-800 text-white px-6 py-2 rounded-lg font-bold hover:bg-slate-900 transition shadow-md">Add</button>
+                    </div>
+                    <div id="startLocationsBox" class="flex flex-wrap gap-2 min-h-[35px]"></div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <button onclick="startTrip()" class="bg-indigo-700 text-white font-black px-10 py-4 rounded-xl hover:bg-indigo-800 shadow-lg transition transform hover:scale-105 flex items-center gap-2">
+                    START JOURNEY ➔
+                </button>
+            </div>
+        </div>
+
+        <!-- Ongoing Trips -->
+        <div>
+            <h2 class="text-xl font-black mb-4 text-amber-600 flex items-center gap-2">⏳ ONGOING DISPATCHES</h2>
+            <div class="bg-white rounded-xl shadow-md border border-amber-200 overflow-x-auto">
+                <table class="min-w-full divide-y divide-amber-100">
+                    <thead class="bg-amber-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-black text-amber-800 uppercase">Driver / Vehicle</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-amber-800 uppercase">Route & Items</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-amber-800 uppercase">Start Meter</th>
+                            <th class="px-4 py-3 text-right text-xs font-black text-amber-800 uppercase">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ongoingTripList" class="divide-y divide-amber-50 bg-white"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Completed Trips -->
+        <div>
+            <h2 class="text-xl font-black mb-4 text-emerald-700 flex items-center gap-2">🔒 COMPLETED DISPATCHES</h2>
+            <div class="bg-white rounded-xl shadow-md border border-emerald-200 overflow-x-auto">
+                <table class="min-w-full divide-y divide-emerald-100">
+                    <thead class="bg-emerald-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-black text-emerald-800 uppercase">Date</th>
+                            <th class="px-4 py-3 text-left text-xs font-black text-emerald-800 uppercase">Dispatch Info</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-emerald-800 uppercase">Metrics</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-emerald-800 uppercase">Status & Docs</th>
+                        </tr>
+                    </thead>
+                    <tbody id="completedTripList" class="divide-y divide-emerald-50 bg-white"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Modal -->
+    <div id="updateModal" class="fixed inset-0 bg-slate-900 bg-opacity-70 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col">
+            <div class="bg-indigo-800 p-5 flex justify-between items-center text-white">
+                <h3 class="text-xl font-black uppercase tracking-wider">Close Dispatch #<span id="modalTripIdTxt"></span></h3>
+                <button onclick="closeModal()" class="text-white hover:text-red-400 font-bold text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div class="p-6 space-y-5">
+                <input type="hidden" id="updateTripId">
+                <input type="hidden" id="hiddenStartMeter">
+                
+                <div class="bg-slate-100 p-4 rounded-xl border border-slate-200 flex justify-between">
+                    <div><div class="text-xs text-slate-500 font-bold uppercase">Driver & Vehicle</div><div id="modalDriverInfo" class="font-black text-slate-800 text-lg"></div></div>
+                    <div class="text-right"><div class="text-xs text-slate-500 font-bold uppercase">Start Meter</div><div id="modalMeterInfo" class="font-black text-indigo-700 text-lg"></div></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">End Meter (Km) <span class="text-red-500">*</span></label>
+                        <input type="number" id="modalEndMeter" oninput="calcModalDist()" class="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:border-indigo-500 font-black text-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Calculated Distance</label>
+                        <div id="modalTotalDist" class="w-full px-4 py-3 bg-indigo-50 border border-indigo-200 rounded-lg text-indigo-800 font-black text-xl">0 Km</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Expenses (Rs)</label>
+                        <input type="number" id="modalExpenses" class="w-full px-4 py-2 border rounded-lg outline-none font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Delivery Status</label>
+                        <select id="modalStatus" class="w-full px-4 py-2 border rounded-lg outline-none font-black bg-emerald-50 text-emerald-800">
+                            <option value="Completed">✅ Fully Delivered</option>
+                            <option value="Partial">⚠️ Partial Delivery</option>
+                            <option value="Failed">❌ Failed / Returned</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-amber-800 text-xs font-bold">⚠️ Data will be locked permanently upon saving.</div>
+            </div>
+            
+            <div class="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
+                <button onclick="closeModal()" class="px-6 py-2 text-slate-600 font-bold rounded-lg hover:bg-slate-200">Cancel</button>
+                <button onclick="finishTrip()" class="bg-indigo-700 text-white px-8 py-2 rounded-lg font-black hover:bg-indigo-800 shadow-lg">LOCK & SAVE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Print Template -->
+    <div id="printArea" class="hidden"></div>
+
+    <script>
+        // DB Version 4: Added waybills
+        const db = new Dexie("CourierDB");
+        db.version(4).stores({
+            users: "++id, username, password, role",
+            vehicles: "++id, regNo, type",
+            drivers: "++id, name, phone",
+            locations: "++id, name",
+            trips: "++id, date, vehicleReg, driverName, locations, waybills, startMeter, endMeter, distance, expenses, status, remarks, username, isLocked"
+        });
+
+        const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+        let startLocations = [];
+        setInterval(() => { if(document.getElementById('liveClock')) document.getElementById('liveClock').innerText = new Date().toLocaleString(); }, 1000);
+
+        function showToast(msg, type='error') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            let bg = type === 'success' ? 'bg-emerald-600' : type === 'info' ? 'bg-blue-600' : 'bg-red-600';
+            toast.className = `${bg} text-white px-6 py-3 rounded-xl shadow-2xl transform transition-all duration-300 translate-y-10 opacity-0 font-bold text-sm z-50`;
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 10);
+            setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        async function initSystem() {
+            await db.open();
+            if (!(await db.users.where({username: 'admin'}).first())) await db.users.add({ username: 'admin', password: '123', role: 'admin' });
+            if (currentUser) {
+                document.getElementById('welcomeText').innerText = `USER: ${currentUser.username.toUpperCase()}`;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'block';
+                document.getElementById('navbar').style.display = 'flex';
+                await loadSelectData();
+                loadTrips();
+                if (currentUser.role === 'admin') document.getElementById('adminBtn').classList.remove('hidden');
+            }
+        }
+        initSystem();
+
+        async function login() {
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            const user = await db.users.where({ username: u, password: p }).first();
+            if (user) { sessionStorage.setItem('currentUser', JSON.stringify({ username: user.username, role: user.role })); location.reload(); }
+            else document.getElementById('loginError').classList.remove('hidden');
+        }
+        function logout() { sessionStorage.removeItem('currentUser'); location.reload(); }
+
+        async function loadSelectData() {
+            const v = await db.vehicles.toArray(); document.getElementById('vehicleSelect').innerHTML = '<option value="">- Vehicle -</option>' + v.map(i => `<option value="${i.regNo}">${i.regNo}</option>`).join('');
+            const d = await db.drivers.toArray(); document.getElementById('driverSelect').innerHTML = '<option value="">- Driver -</option>' + d.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+            const l = await db.locations.toArray(); document.getElementById('locationSelect').innerHTML = '<option value="">- Add Route -</option>' + l.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+        }
+
+        async function fetchLastMeter() {
+            const vReg = document.getElementById('vehicleSelect').value;
+            if(!vReg) return;
+            const lastTrip = await db.trips.where('vehicleReg').equals(vReg).reverse().first();
+            if(lastTrip && lastTrip.endMeter) {
+                document.getElementById('startMeter').value = lastTrip.endMeter;
+                showToast(`Meter sync: ${lastTrip.endMeter} Km`, 'info');
+            } else document.getElementById('startMeter').value = '';
+        }
+
+        function addLocation() {
+            const val = document.getElementById('locationSelect').value;
+            if (val && !startLocations.includes(val)) { startLocations.push(val); renderLocations(); }
+            document.getElementById('locationSelect').value = '';
+        }
+        function removeLocation(index) { startLocations.splice(index, 1); renderLocations(); }
+        function renderLocations() {
+            const box = document.getElementById('startLocationsBox');
+            box.innerHTML = startLocations.length ? startLocations.map((loc, i) => `
+                <span class="bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-black px-3 py-1 rounded-md flex items-center gap-1 shadow-sm uppercase">
+                    ${loc} <button onclick="removeLocation(${i})" class="hover:bg-red-500 hover:text-white rounded px-1 ml-1 transition">&times;</button>
+                </span>
+            `).join('<span class="text-slate-300 font-bold mt-1">➔</span>') : '';
+        }
+
+        async function startTrip() {
+            const vehicleReg = document.getElementById('vehicleSelect').value;
+            const driverName = document.getElementById('driverSelect').value;
+            const startMeter = parseFloat(document.getElementById('startMeter').value);
+            const waybills = document.getElementById('waybills').value;
+            const pendingLoc = document.getElementById('locationSelect').value;
+
+            if (pendingLoc && !startLocations.includes(pendingLoc)) startLocations.push(pendingLoc);
+            if(!vehicleReg || !driverName || isNaN(startMeter) || startLocations.length === 0) { showToast("⚠️ Required fields missing!", "error"); return; }
+
+            await db.trips.add({
+                date: new Date().toLocaleString(), vehicleReg, driverName, waybills, locations: [...startLocations], 
+                startMeter, endMeter: null, distance: null, expenses: null, status: 'Ongoing', remarks: '', username: currentUser.username, isLocked: false
+            });
+
+            showToast("🚀 Dispatch Created!", "success");
+            document.getElementById('waybills').value = ''; document.getElementById('locationSelect').value = '';
+            startLocations = []; renderLocations(); loadTrips();
+        }
+
+        async function loadTrips() {
+            const allMyTrips = await db.trips.where({username: currentUser.username}).reverse().toArray();
+            const ongoing = allMyTrips.filter(t => !t.isLocked);
+            const completed = allMyTrips.filter(t => t.isLocked).slice(0, 10);
+
+            document.getElementById('ongoingTripList').innerHTML = ongoing.length ? ongoing.map(t => `
+                <tr class="hover:bg-amber-100/50">
+                    <td class="px-4 py-3"><div class="font-black text-slate-800">${t.driverName}</div><div class="text-amber-700 font-bold text-xs">${t.vehicleReg}</div></td>
+                    <td class="px-4 py-3 text-sm font-bold text-slate-700">${t.locations.join(' ➔ ')} <br><span class="text-[10px] text-slate-500 font-normal">Docs: ${t.waybills||'N/A'}</span></td>
+                    <td class="px-4 py-3 font-black text-slate-700">${t.startMeter} Km</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="openModal(${t.id})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 shadow-md">CLOSE DISPATCH</button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="4" class="text-center p-4 text-sm text-slate-400 font-bold">No active dispatches.</td></tr>`;
+
+            document.getElementById('completedTripList').innerHTML = completed.length ? completed.map(t => {
+                let badge = t.status === 'Completed' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-red-100 text-red-800 border-red-300';
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-xs font-bold text-slate-500">ID: #${t.id}<br>${t.date.split(',')[0]}</td>
+                    <td class="px-4 py-3"><div class="font-black text-slate-800">${t.driverName}</div><div class="text-xs font-bold text-slate-500">${t.vehicleReg}</div></td>
+                    <td class="px-4 py-3"><div class="font-black text-indigo-700">${t.distance} Km</div><div class="text-xs font-bold text-slate-500">Exp: Rs.${t.expenses}</div></td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="mb-1"><span class="px-2 py-1 ${badge} border rounded text-[10px] font-black uppercase">${t.status}</span></div>
+                        <button onclick="printReceipt(${t.id})" class="text-indigo-600 hover:text-indigo-800 text-xs font-bold underline">🖨️ Print Pass</button>
+                    </td>
+                </tr>
+            `}).join('') : `<tr><td colspan="4" class="text-center p-4 text-sm text-slate-400 font-bold">No history found.</td></tr>`;
+        }
+
+        async function openModal(id) {
+            const t = await db.trips.get(id);
+            document.getElementById('updateTripId').value = t.id; document.getElementById('modalTripIdTxt').innerText = t.id;
+            document.getElementById('hiddenStartMeter').value = t.startMeter;
+            document.getElementById('modalDriverInfo').innerText = `${t.driverName} • ${t.vehicleReg}`;
+            document.getElementById('modalMeterInfo').innerText = `${t.startMeter} Km`;
+            document.getElementById('modalEndMeter').value = ''; document.getElementById('modalTotalDist').innerText = '0 Km';
+            document.getElementById('updateModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('updateModal').classList.add('hidden'); }
+        function calcModalDist() {
+            let s = parseFloat(document.getElementById('hiddenStartMeter').value) || 0, e = parseFloat(document.getElementById('modalEndMeter').value) || 0;
+            document.getElementById('modalTotalDist').innerText = (e > s ? (e - s) : 0) + " Km";
+        }
+
+        async function finishTrip() {
+            const id = parseInt(document.getElementById('updateTripId').value), s = parseFloat(document.getElementById('hiddenStartMeter').value);
+            const e = parseFloat(document.getElementById('modalEndMeter').value), exp = parseFloat(document.getElementById('modalExpenses').value) || 0;
+            if(isNaN(e) || e < s) { showToast("⚠️ Invalid End Meter!", "error"); return; }
+            await db.trips.update(id, { endMeter: e, distance: e - s, expenses: exp, status: document.getElementById('modalStatus').value, isLocked: true });
+            showToast("🔒 Dispatch Closed!", "success"); closeModal(); loadTrips();
+        }
+
+        // Feature: Print Receipt / Gate Pass
+        async function printReceipt(id) {
+            const t = await db.trips.get(id);
+            const printContent = `
+                <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px; border: 2px dashed #333;">
+                    <h2 style="text-align: center; margin: 0; color: #333;">COURIER GATE PASS</h2>
+                    <p style="text-align: center; font-size: 12px; margin-top: 5px; color: #666;">Generated by CourierSync Pro</p>
+                    <hr style="border-top: 1px dashed #ccc; margin: 15px 0;">
+                    <p><strong>Dispatch ID:</strong> #${t.id}</p>
+                    <p><strong>Date:</strong> ${t.date}</p>
+                    <p><strong>Driver:</strong> ${t.driverName}</p>
+                    <p><strong>Vehicle:</strong> ${t.vehicleReg}</p>
+                    <hr style="border-top: 1px dashed #ccc; margin: 15px 0;">
+                    <p><strong>Destinations:</strong> ${t.locations.join(' -> ')}</p>
+                    <p><strong>Waybills:</strong> ${t.waybills || 'None'}</p>
+                    <hr style="border-top: 1px dashed #ccc; margin: 15px 0;">
+                    <p><strong>Start Meter:</strong> ${t.startMeter} Km</p>
+                    <p><strong>End Meter:</strong> ${t.endMeter} Km</p>
+                    <p><strong>Total Distance:</strong> ${t.distance} Km</p>
+                    <p><strong>Expenses Claim:</strong> Rs. ${t.expenses}</p>
+                    <h3 style="text-align: center; background: #eee; padding: 10px; border-radius: 5px;">STATUS: ${t.status.toUpperCase()}</h3>
+                    <p style="text-align: center; font-size: 10px; margin-top: 20px;">Signature: .......................................</p>
+                </div>
+            `;
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>Print Pass - #'+id+'</title></head><body>');
+            printWindow.document.write(printContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => { printWindow.print(); printWindow.close(); }, 500);
+        }
+    </script>
+</body>
+</html>
